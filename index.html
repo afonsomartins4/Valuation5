@@ -1,0 +1,1939 @@
+cat > /mnt/user-data/outputs/valuation_pro.html << 'HTMLEOF'
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pg-title">Valuation — Análise Fundamental</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0d0d;--ink2:#2a2a2a;--ink3:#555;--ink4:#888;
+  --paper:#f9f7f3;--paper2:#f2efe9;--paper3:#e8e4dc;--rule:#d4cfc6;
+  --acc:#1a3a5c;--red:#c8401a;--grn:#2d6a4f;--gold:#b8860b;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --mono:'DM Mono','Courier New',monospace;
+  --pw:390px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65}
+#savebar{position:fixed;top:0;left:0;right:var(--pw);height:38px;background:#0d1117;z-index:200;display:flex;align-items:center;padding:0 16px;gap:10px;font-family:var(--mono);font-size:11px;color:#8b949e;border-bottom:1px solid #21262d;transition:right .3s}
+#savebar.full{right:0}
+.sb-label{color:#58a6ff;margin-right:4px}
+#sb-sel{background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;max-width:160px}
+.sb-btn{background:#1a3a5c;border:none;color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.5px;white-space:nowrap}
+.sb-btn.del{background:#c8401a}.sb-btn.del:hover{background:#a33015}
+.sb-btn:hover{background:#2d6a4f}
+#sb-name{background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;width:130px}
+#sb-msg{font-family:var(--mono);font-size:10px;color:#56d364;margin-left:6px;opacity:0;transition:opacity .4s}
+#panel{position:fixed;top:0;right:0;height:100vh;width:var(--pw);background:#0d1117;color:#e6edf3;z-index:300;overflow-y:auto;border-left:1px solid #30363d;transition:transform .3s}
+#panel.off{transform:translateX(var(--pw))}
+#ph{padding:13px 16px;border-bottom:1px solid #21262d;position:sticky;top:0;background:#0d1117;z-index:5;display:flex;align-items:center;justify-content:space-between}
+#ph span{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#58a6ff}
+#ph button{background:none;border:none;color:#8b949e;cursor:pointer;font-size:16px}
+#pb{padding:16px}
+.tabs{display:flex;gap:2px;margin-bottom:16px;background:#161b22;border-radius:4px;padding:3px;flex-wrap:wrap}
+.tab{flex:1;min-width:42px;padding:5px 2px;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;border:none;background:transparent;color:#8b949e;cursor:pointer;border-radius:3px;transition:all .15s}
+.tab.on{background:#1a3a5c;color:#fff}
+.ps{display:none}.ps.on{display:block}
+.pg{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid #21262d}
+.pg:last-child{border-bottom:none}
+.pgt{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#58a6ff;margin-bottom:10px}
+.pr{margin-bottom:8px}
+.pr label{display:block;font-size:11px;color:#8b949e;margin-bottom:3px;font-family:var(--mono)}
+.pr input,.pr select,.pr textarea{width:100%;background:#161b22;border:1px solid #30363d;border-radius:4px;color:#e6edf3;padding:5px 9px;font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s}
+.pr input:focus,.pr select:focus,.pr textarea:focus{border-color:#58a6ff}
+.pr textarea{resize:vertical;min-height:55px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pb-btn{width:100%;padding:8px;border:none;border-radius:4px;cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-top:5px;transition:background .2s}
+.bp{background:#1a3a5c;color:#fff}.bp:hover{background:#2d6a4f}
+.br{background:#c8401a;color:#fff}.br:hover{background:#a33015}
+.bg{background:#21262d;color:#e6edf3}.bg:hover{background:#30363d}
+.pnote{font-size:10px;color:#6e7681;margin-top:3px;font-family:var(--mono);line-height:1.5}
+.phint{font-size:10px;color:#e6a817;padding:6px 8px;background:#2a1f0a;border-radius:3px;border-left:2px solid #e6a817;margin-bottom:8px;font-family:var(--mono);line-height:1.5}
+.frow{display:flex;gap:7px;align-items:flex-end;margin-bottom:8px}
+.frow .pr{flex:1;margin:0}
+.fbtn{background:#2d6a4f;border:none;color:#fff;border-radius:4px;padding:6px 14px;font-family:var(--mono);font-size:10px;cursor:pointer;white-space:nowrap;height:32px}
+#fst{margin-top:6px;font-family:var(--mono);font-size:11px}
+.ok{background:#1a4d2e;color:#56d364;padding:2px 8px;border-radius:2px}
+.er{background:#4d1a1a;color:#f85149;padding:2px 8px;border-radius:2px}
+.warn{background:#3d2a06;color:#e6a817;padding:2px 8px;border-radius:2px}
+.dcf-yr-row{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;padding:5px 7px;background:#161b22;border-radius:4px;border:1px solid #21262d}
+.dcf-yr-row label{font-family:var(--mono);font-size:10px;color:#58a6ff;text-align:center}
+.dcf-yr-row input{background:#0d1117;border:1px solid #30363d;border-radius:3px;color:#e6edf3;padding:4px 7px;font-family:var(--mono);font-size:11px;outline:none;width:100%}
+.dcf-yr-row input:focus{border-color:#58a6ff}
+.proj-yr-row{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:8px;margin-bottom:6px}
+.proj-yr-hd{font-family:var(--mono);font-size:10px;color:#58a6ff;margin-bottom:6px;letter-spacing:1px}
+.proj-yr-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.peer-card{background:#161b22;border:1px solid #21262d;border-radius:4px;padding:10px;margin-bottom:7px}
+.peer-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-family:var(--mono);font-size:9px;color:#58a6ff;letter-spacing:1px}
+.rmv{background:#c8401a;border:none;color:#fff;border-radius:3px;padding:1px 7px;cursor:pointer;font-size:10px}
+#tog{position:fixed;top:50%;right:0;transform:translateY(-50%);z-index:301;background:var(--acc);color:#fff;border:none;cursor:pointer;padding:13px 6px;border-radius:6px 0 0 6px;font-family:var(--mono);font-size:9px;letter-spacing:2px;writing-mode:vertical-rl;transition:right .3s}
+#tog.open{right:var(--pw)}
+#main{margin-right:var(--pw);margin-top:38px;transition:margin-right .3s}
+#main.full{margin-right:0}
+.hdr{padding:13px 50px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;background:var(--paper);position:sticky;top:38px;z-index:50}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.logo{font-family:var(--mono);font-size:12px;color:var(--acc);letter-spacing:1px;font-weight:500}
+.hm{font-size:12px;color:var(--ink4);font-family:var(--mono)}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border:1px solid var(--rule);border-radius:2px;color:var(--ink3)}
+.hero{padding:60px 50px 50px;border-bottom:1px solid var(--rule);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(26,58,92,.05) 0%,transparent 70%);pointer-events:none}
+.h-lbl{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink4);margin-bottom:12px}
+.h-ttl{font-family:var(--serif);font-size:clamp(28px,4vw,48px);line-height:1.1;color:var(--ink);margin-bottom:14px;max-width:640px}
+.h-ttl em{color:var(--acc);font-style:normal}
+.h-meta{font-size:12px;color:var(--ink4);font-family:var(--mono);margin-bottom:20px}
+.h-snap{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px;padding-top:24px;border-top:1px solid var(--rule)}
+.hs-item .hs-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.hs-item .hs-v{font-family:var(--serif);font-size:21px;color:var(--ink)}
+.hs-item .hs-s{font-family:var(--mono);font-size:11px;color:var(--ink4)}
+.snav{padding:0 50px;border-bottom:1px solid var(--rule);display:flex;overflow-x:auto;background:var(--paper2);position:sticky;top:calc(38px + 54px);z-index:49}
+.snav a{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink4);padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none;transition:all .15s}
+.snav a:hover{color:var(--ink);border-color:var(--rule)}
+.snav a.active{color:var(--acc);border-color:var(--acc)}
+.sec{padding:58px 50px;border-bottom:1px solid var(--rule)}
+.sn{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:7px}
+.st{font-family:var(--serif);font-size:clamp(21px,3vw,31px);color:var(--ink);margin-bottom:8px;line-height:1.2}
+.ss{font-size:13px;color:var(--ink3);max-width:570px;line-height:1.75;margin-bottom:34px}
+.expl{border-left:3px solid var(--acc);padding:13px 17px;margin-bottom:22px;font-size:13px;color:var(--ink2);line-height:1.75;background:linear-gradient(135deg,#eef4fb,var(--paper2));border-radius:0 4px 4px 0}
+.expl strong{color:var(--acc);font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:5px}
+.expl.warn{border-left-color:var(--gold);background:linear-gradient(135deg,#fdf8ec,var(--paper2))}
+.expl.good{border-left-color:var(--grn);background:linear-gradient(135deg,#eef5f0,var(--paper2))}
+.expl ul{padding-left:16px;margin-top:6px}
+.expl ul li{margin-bottom:4px;font-size:12px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.card{background:var(--paper);padding:19px 15px;transition:background .15s}
+.card:hover{background:var(--paper2)}
+.c-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:7px}
+.c-v{font-family:var(--serif);font-size:21px;color:var(--ink);line-height:1.1;margin-bottom:5px}
+.c-s{font-size:11px;color:var(--ink4);font-family:var(--mono)}
+.cbdg{display:inline-block;font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px;margin-top:5px}
+.bp2{background:#d4edda;color:#1a4d2e}.bn2{background:#fde8e4;color:#6b1a0e}.bnu2{background:#e8e4dc;color:#555}
+.tw{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{border-bottom:2px solid var(--ink)}
+thead th{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);padding:8px 11px 8px 0;text-align:left;font-weight:500}
+tbody tr{border-bottom:1px solid var(--rule);transition:background .1s}
+tbody tr:hover{background:var(--paper2)}
+tbody td{padding:10px 11px 10px 0;color:var(--ink2);vertical-align:middle}
+tbody td:first-child{font-weight:500;color:var(--ink)}
+.mn{font-family:var(--mono)}
+.pos{color:var(--grn);font-weight:600}.neg{color:var(--red);font-weight:600}.neu{color:var(--gold);font-weight:600}
+.rhi{background:rgba(26,58,92,.04)}
+.rbold td{font-weight:600}
+.rbold2{border-top:2px solid var(--ink)}
+.rbold2 td{font-weight:700;background:rgba(26,58,92,.06)}
+.scs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:26px}
+.sc{background:var(--paper);padding:24px 19px}
+.sc-l{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.sc-p{font-family:var(--serif);font-size:34px;line-height:1;margin-bottom:7px}
+.sc-d{font-family:var(--mono);font-size:12px;margin-bottom:8px}
+.sc-pr{font-family:var(--mono);font-size:10px;color:var(--ink4);line-height:1.8}
+.bear .sc-l,.bear .sc-p{color:var(--red)}
+.base .sc-l,.base .sc-p{color:var(--acc)}.base{border-left:3px solid var(--acc)}
+.bull .sc-l,.bull .sc-p{color:var(--grn)}
+.dcf-tooltip{font-family:var(--mono);font-size:9px;color:#6e7681;line-height:1.4;margin-top:2px;padding:3px 6px;background:#0d1117;border-radius:3px;border-left:2px solid #1a3a5c}
+.ptbl{font-size:12px}
+.ptbl thead th{font-size:9px;padding:7px 9px 7px 0;white-space:nowrap}
+.ptbl tbody td{padding:7px 9px 7px 0;font-family:var(--mono);font-size:11px}
+.ptbl .hl td{background:rgba(26,58,92,.04);font-weight:600}
+.ptbl .hl2 td{background:rgba(45,106,79,.04);font-weight:600}
+.ptbl .eps td{font-weight:700}
+.ptbl .cagr td{font-weight:700;border-top:2px solid var(--ink)}
+.ptbl .tgt td{color:var(--gold);font-weight:600}
+.proj-mode-bar{display:flex;gap:0;margin-bottom:28px;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.proj-mode-btn{flex:1;padding:11px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border:none;background:var(--paper2);color:var(--ink4);cursor:pointer;transition:all .2s;border-right:1px solid var(--rule)}
+.proj-mode-btn:last-child{border-right:none}
+.proj-mode-btn.active{background:var(--acc);color:#fff}
+.stbl{font-family:var(--mono);font-size:11px;border-collapse:collapse;width:100%}
+.stbl td,.stbl th{padding:7px 10px;text-align:center;border:1px solid var(--rule)}
+.stbl .rh,.stbl .ch{background:var(--paper2);font-weight:500}.stbl .cn{background:var(--paper3)}
+.h0{background:#fde8e4;color:#6b1a0e}.h1{background:#fff3cd;color:#664d03}
+.h2{background:var(--paper)}.h3{background:#d4edda;color:#1a4d2e}.h4{background:#b7dfc4;color:#0d3320}
+.mcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:22px}
+.ms{background:var(--paper);padding:15px 13px}
+.ms-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:5px}
+.ms-v{font-family:var(--serif);font-size:18px;color:var(--ink)}
+.ms-v.hl{color:var(--grn)}
+#mc-cvs{width:100%;height:185px;display:block;margin-bottom:8px}
+.ffr{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.ffl{font-family:var(--mono);font-size:10px;color:var(--ink3);width:170px;flex-shrink:0}
+.ffbw{flex:1;position:relative;height:23px;background:var(--paper2);border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.ffb{position:absolute;top:0;height:100%;display:flex;align-items:center;padding:0 5px}
+.ffbt{font-family:var(--mono);font-size:9px;color:#fff;white-space:nowrap;font-weight:500}
+.ffpl{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--red);z-index:5}
+.ffpt{position:absolute;top:-17px;font-family:var(--mono);font-size:9px;color:var(--red);transform:translateX(-50%);white-space:nowrap}
+.ffrng{font-family:var(--mono);font-size:10px;color:var(--ink4);width:80px;flex-shrink:0;text-align:right}
+.verd{border:1px solid var(--rule);padding:30px 38px;position:relative;margin-top:34px;background:var(--paper2)}
+.verd::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--acc),var(--grn))}
+.verd-txt{font-size:14px;color:var(--ink2);line-height:1.85;max-width:640px;margin-bottom:24px}
+.verd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.vi-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.vi-v{font-family:var(--serif);font-size:18px;color:var(--ink)}
+.vi-v.vp{color:var(--grn)}.vi-v.vn{color:var(--red)}
+.cmt{border:1px solid var(--rule);border-left:3px solid var(--ink4);padding:13px 17px;margin-top:18px;font-size:13px;color:var(--ink3);line-height:1.75;font-style:italic;background:var(--paper2)}
+.cmt .cmt-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink4);margin-bottom:5px;font-style:normal}
+.qtbl td:first-child{font-weight:600;color:var(--ink)}
+.qtbl td{font-family:var(--mono);font-size:12px;padding:9px 11px 9px 0}
+.sub-note{font-size:10px;color:var(--ink4);font-style:italic;font-family:var(--sans)}
+.ggm-box{background:var(--paper2);border:1px solid var(--rule);padding:22px 26px;margin-top:22px}
+.ggm-box h4{font-family:var(--serif);font-size:17px;margin-bottom:14px;color:var(--acc)}
+.reason-box{background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--gold);padding:13px 16px;margin-bottom:22px;font-size:12px;color:var(--ink2);line-height:1.8}
+.reason-box strong{font-family:var(--mono);font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px}
+.reason-box ul{padding-left:14px;margin-top:4px}
+.reason-box ul li{margin-bottom:3px}
+.sec-tabs{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:24px;overflow:hidden;border-radius:3px}
+.sec-tab{flex:1;padding:9px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;border:none;background:var(--paper2);color:var(--ink4);cursor:pointer;transition:all .15s}
+.sec-tab.on{background:var(--acc);color:#fff}
+.mult-impl{color:var(--acc);font-family:var(--mono)}
+.ft{padding:34px 50px;border-top:1px solid var(--rule)}
+.ft-d{font-size:11px;color:var(--ink4);line-height:1.7;max-width:740px}
+/* PROJ TEXT BOX */
+.proj-txt-box{border:1px solid var(--rule);border-left:3px solid var(--ink4);padding:14px 18px;margin-bottom:22px;background:var(--paper2)}
+.proj-txt-box.base-box{border-left-color:var(--acc)}
+.proj-txt-box.bull-box{border-left-color:var(--grn)}
+.proj-txt-box.bear-box{border-left-color:var(--red)}
+.proj-txt-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:6px}
+.proj-txt-content{font-size:13px;color:var(--ink2);line-height:1.8}
+/* INV DCF */
+.inv-explain{background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--gold);padding:18px 22px;margin-bottom:26px}
+.inv-explain h4{font-family:var(--serif);font-size:18px;color:var(--acc);margin-bottom:10px}
+.inv-explain p{font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:8px}
+.inv-explain .formula{font-family:var(--mono);font-size:12px;background:var(--paper3);padding:8px 12px;border-radius:3px;margin:8px 0;color:var(--ink)}
+.inv-explain ul{padding-left:16px;margin-top:6px}
+.inv-explain ul li{font-size:12px;color:var(--ink3);margin-bottom:4px;line-height:1.6}
+.inv-result-box{background:var(--paper);border:1px solid var(--rule);padding:18px 22px;margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.irb-item .irb-l{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink4);margin-bottom:4px}
+.irb-item .irb-v{font-family:var(--serif);font-size:20px}
+.irb-item .irb-v.red{color:var(--red)}.irb-item .irb-v.amber{color:var(--gold)}.irb-item .irb-v.grn{color:var(--grn)}
+@media(max-width:900px){#main{margin-right:0}#panel{width:100%;transform:translateY(100vh)}#panel.off{transform:translateY(100vh)}#panel.mob{transform:translateY(0)}.hero,.sec,.hdr,.snav,.ft{padding-left:16px;padding-right:16px}.scs{grid-template-columns:1fr}#savebar{right:0}}
+</style>
+</head>
+<body>
+<div id="savebar">
+  <span class="sb-label">💾</span>
+  <input id="sb-name" placeholder="Nome empresa (ex: AAPL)" maxlength="40">
+  <button class="sb-btn" onclick="saveCompany()">Guardar</button>
+  <span style="color:#30363d">|</span>
+  <span class="sb-label">📂</span>
+  <select id="sb-sel" onchange="loadCompany(this.value)"><option value="">— Carregar —</option></select>
+  <button class="sb-btn del" onclick="deleteCompany()">Apagar</button>
+  <span id="sb-msg">✓ Guardado</span>
+</div>
+<div id="panel">
+<div id="ph"><span>⚙ Editor de Inputs</span><button onclick="togglePanel()">✕</button></div>
+<div id="pb">
+<div class="tabs">
+  <button class="tab on" onclick="sw('id')">ID</button>
+  <button class="tab" onclick="sw('fin')">Fin.</button>
+  <button class="tab" onclick="sw('dcf')">DCF</button>
+  <button class="tab" onclick="sw('prj')">Proj.</button>
+  <button class="tab" onclick="sw('pr')">Peers</button>
+  <button class="tab" onclick="sw('txt')">Texto</button>
+</div>
+<!-- TAB ID -->
+<div class="ps on" id="t-id">
+<div class="pg">
+  <div class="pgt">Fetch Automático</div>
+  <div class="phint">Ticker → Fetch. Preenche apenas campos com dados reais. Nunca inventa valores.</div>
+  <div class="frow">
+    <div class="pr"><label>Ticker (ex: AAPL, MCD)</label><input id="i-tkr" value="MCD" oninput="this.value=this.value.toUpperCase().trim()"></div>
+    <button class="fbtn" onclick="doFetch()">Fetch</button>
+  </div>
+  <div id="fst"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Identificação</div>
+  <div class="pr"><label>Nome da empresa</label><input id="i-nm" placeholder="—"></div>
+  <div class="g2">
+    <div class="pr"><label>Bolsa</label><input id="i-ex" placeholder="—"></div>
+    <div class="pr"><label>País</label><input id="i-country" placeholder="—"></div>
+  </div>
+  <div class="pr"><label>Sector / Indústria</label><input id="i-sec" placeholder="—"></div>
+  <div class="g2">
+    <div class="pr"><label>Data da análise</label><input id="i-dt" value="Maio 2026"></div>
+    <div class="pr"><label>Analista</label><input id="i-an" value="O teu nome"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Cotação &amp; Mercado</div>
+  <div class="g2">
+    <div class="pr"><label>Preço ($)</label><input id="i-px" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Market Cap ($B)</label><input id="i-mc" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>52w High ($)</label><input id="i-hi" type="number" placeholder="0"></div>
+    <div class="pr"><label>52w Low ($)</label><input id="i-lo" type="number" placeholder="0"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Net Debt ($B)</label><input id="i-nd" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Shares (M)</label><input id="i-sh" type="number" placeholder="0"></div>
+  </div>
+  <div class="pr"><label>Rating crédito</label><input id="i-rt" placeholder="—"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Dividendos &amp; Buybacks</div>
+  <div class="g2">
+    <div class="pr"><label>Div./acção ($)</label><input id="i-dpa" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Div. Yield (%)</label><input id="i-dy" type="number" placeholder="0" step="0.01"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Payout Ratio (%)</label><input id="i-pout" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Anos consecutivos</label><input id="i-dyr" type="number" placeholder="0"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Div. CAGR 5A (%)</label><input id="i-dcg" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Buyback Yield (%)</label><input id="i-bby" type="number" placeholder="0" step="0.01"></div>
+  </div>
+  <div class="pr"><label>Div. Yield médio 5A (%)</label><input id="i-dy5" type="number" placeholder="0" step="0.01"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Consenso analistas</div>
+  <div class="g2">
+    <div class="pr"><label>Preço-alvo ($)</label><input id="i-cpt" type="number" placeholder="0"></div>
+    <div class="pr"><label>Nº analistas</label><input id="i-cna" type="number" placeholder="0"></div>
+  </div>
+  <div class="pr"><label>Rating consenso</label>
+    <select id="i-crt"><option>Strong Buy</option><option selected>Buy</option><option>Hold</option><option>Underperform</option><option>Sell</option></select>
+  </div>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+<!-- TAB FIN -->
+<div class="ps" id="t-fin">
+<div class="pg">
+  <div class="pgt">Resultados TTM</div>
+  <div class="g2">
+    <div class="pr"><label>Receita ($B)</label><input id="i-rv" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>EBITDA ($B)</label><input id="i-eb" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EBIT ($B)</label><input id="i-eit" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Net Income ($B)</label><input id="i-ni" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>NOPAT ($B)</label><input id="i-no" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>FCF ($B)</label><input id="i-fc" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EPS TTM ($)</label><input id="i-eps" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>EPS Fwd Y+1 ($)</label><input id="i-ef1" type="number" placeholder="0" step="0.01"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EPS Fwd Y+2 ($)</label><input id="i-ef2" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>FCF/acção ($)</label><input id="i-fca" type="number" placeholder="0" step="0.01"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Margens &amp; Crescimento</div>
+  <div class="g2">
+    <div class="pr"><label>Gross Margin (%)</label><input id="i-gm" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>EBITDA Margin (%)</label><input id="i-em" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EBIT Margin (%)</label><input id="i-eim" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Net Margin (%)</label><input id="i-nmm" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>FCF Margin (%)</label><input id="i-fm" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>FCF Conv. (FCF/NI %)</label><input id="i-fcc" type="number" placeholder="0" step="1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Rev. Growth YoY (%)</label><input id="i-rg" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>EPS Growth YoY (%)</label><input id="i-eg" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>ROIC (%)</label><input id="i-roi" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>Capital Investido ($B)</label><input id="i-ci" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Rec. Recorrente (%)</label><input id="i-rr" type="number" placeholder="0" step="1"></div>
+    <div class="pr"><label>CapEx ($B)</label><input id="i-cx" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Juro líquido ($M)</label><input id="i-jur" type="number" placeholder="0" step="10"></div>
+    <div class="pr"><label>SBC ($M)</label><input id="i-sbc" type="number" placeholder="0" step="10"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Médias Históricas 5 Anos</div>
+  <div class="g2">
+    <div class="pr"><label>P/E médio 5A</label><input id="i-pe5" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>EV/EBITDA médio 5A</label><input id="i-ev5" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EV/EBIT médio 5A</label><input id="i-eit5" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>P/FCF médio 5A</label><input id="i-pf5" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>EV/NOPAT médio 5A</label><input id="i-en5" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>P/Vendas médio 5A</label><input id="i-ps5" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>FCF Yield médio 5A (%)</label><input id="i-fy5" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>PEG médio 5A</label><input id="i-peg5" type="number" placeholder="0" step="0.1"></div>
+  </div>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+<!-- TAB DCF -->
+<div class="ps" id="t-dcf">
+<div class="pg">
+  <div class="pgt">Estrutura do DCF</div>
+  <div class="pr"><label>Método Valor Terminal</label>
+    <select id="i-tvm" onchange="onTvmChange()">
+      <option value="gordon" selected>Gordon Growth (perpetuidade)</option>
+      <option value="exit">Exit Multiple (EV/FCF)</option>
+    </select>
+  </div>
+  <div class="pr" id="row-exit" style="display:none"><label>Exit Multiple base (EV/FCF ×)</label><input id="i-xm" type="number" placeholder="25" step="0.5"></div>
+</div>
+<div class="pg">
+  <div class="pgt">WACC — Custo do Capital (CAPM)</div>
+  <div class="g2">
+    <div class="pr"><label>Rf (%)</label><input id="i-rf" type="number" placeholder="4.5" step="0.05"></div>
+    <div class="pr"><label>Beta (β)</label><input id="i-beta" type="number" placeholder="1.0" step="0.05"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>ERP (%)</label><input id="i-erp" type="number" placeholder="5.5" step="0.05"></div>
+    <div class="pr"><label>Size/Country premium (%)</label><input id="i-scp" type="number" placeholder="0" step="0.05"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Kd — custo dívida (%)</label><input id="i-kd" type="number" placeholder="4.0" step="0.05"></div>
+    <div class="pr"><label>Taxa imposto (%)</label><input id="i-tax" type="number" placeholder="21" step="0.5"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Peso Equity %</label><input id="i-we" type="number" placeholder="70" step="1"></div>
+    <div class="pr"><label>Peso Dívida %</label><input id="i-wd" type="number" placeholder="30" step="1"></div>
+  </div>
+  <div style="padding:8px;background:#1a3a5c1a;border-radius:4px;font-family:var(--mono);font-size:11px;margin-bottom:8px">
+    WACC calculado: <strong id="wacc-calc-display" style="color:#58a6ff">—</strong> &nbsp;|&nbsp; Ke: <strong id="ke-display" style="color:#2d6a4f">—</strong>
+    <button style="float:right;background:#1a3a5c;border:none;color:#fff;padding:2px 8px;border-radius:3px;font-family:var(--mono);font-size:9px;cursor:pointer" onclick="applyCalcWacc()">Usar</button>
+  </div>
+  <div class="pr"><label>WACC base manual (%)</label><input id="i-wacc" type="number" placeholder="8.5" step="0.05" oninput="updateWaccDisplay()"></div>
+  <div class="pr"><label>Net Debt DCF ($B)</label><input id="i-nddcf" type="number" placeholder="0" step="0.1"></div>
+</div>
+<div class="pg">
+  <div class="pgt">FCF Base &amp; Crescimento Anual</div>
+  <div class="pr"><label>FCF base / ano 0 ($M)</label><input id="i-fcf0" type="number" placeholder="5000" step="50"></div>
+  <div id="dcf-growth-rows"></div>
+  <div style="display:flex;gap:6px;margin-top:8px">
+    <button class="pb-btn bg" style="margin-top:0" onclick="addDcfYr()">+ Ano</button>
+    <button class="pb-btn br" style="margin-top:0;width:auto;padding:7px 12px" onclick="rmDcfYr()">– Ano</button>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Valor Terminal</div>
+  <div class="pr" id="row-gtv"><label>Terminal growth g (%) — Base</label><input id="i-gtv" type="number" placeholder="2.5" step="0.05"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Cenário Bear</div>
+  <div class="g2">
+    <div class="pr"><label>WACC + pp</label><input id="i-bw" type="number" placeholder="1.0" step="0.05"></div>
+    <div class="pr"><label>FCF growth – pp</label><input id="i-bg" type="number" placeholder="3" step="0.5"></div>
+  </div>
+  <div class="pr" id="row-btv"><label>Terminal g (%)</label><input id="i-btv" type="number" placeholder="2.0" step="0.05"></div>
+  <div class="pr" id="row-bx" style="display:none"><label>Exit Multiple Bear</label><input id="i-bx" type="number" placeholder="20" step="0.5"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Cenário Bull</div>
+  <div class="g2">
+    <div class="pr"><label>WACC – pp</label><input id="i-lw" type="number" placeholder="0.75" step="0.05"></div>
+    <div class="pr"><label>FCF growth + pp</label><input id="i-lg" type="number" placeholder="3" step="0.5"></div>
+  </div>
+  <div class="pr" id="row-ltv"><label>Terminal g (%)</label><input id="i-ltv" type="number" placeholder="3.0" step="0.05"></div>
+  <div class="pr" id="row-lx" style="display:none"><label>Exit Multiple Bull</label><input id="i-lx" type="number" placeholder="30" step="0.5"></div>
+</div>
+<div class="pg">
+  <div class="pgt">GGM — Gordon Growth Model</div>
+  <div class="pr"><label>Incluir GGM?</label>
+    <select id="i-ggmon"><option value="0" selected>Não</option><option value="1">Sim (Dividend Stock)</option></select>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Div./acção ($)</label><input id="i-gdpa" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Ke (%)</label><input id="i-gke" type="number" placeholder="7.5" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>g fase 1 (anos 1-5 %)</label><input id="i-gg1" type="number" placeholder="8" step="0.1"></div>
+    <div class="pr"><label>g fase 2 (anos 6-10 %)</label><input id="i-gg2" type="number" placeholder="6" step="0.1"></div>
+  </div>
+  <div class="pr"><label>g perpétua (%)</label><input id="i-ggp" type="number" placeholder="3.5" step="0.05"></div>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+<!-- TAB PROJ -->
+<div class="ps" id="t-prj">
+<div class="pg">
+  <div class="pgt">Tipo de Projeções</div>
+  <div class="pr"><label>Mostrar qual tipo?</label>
+    <select id="i-projtype">
+      <option value="both" selected>Ambas (Simples + Avançada)</option>
+      <option value="simple">Apenas Simples (EPS × P/E)</option>
+      <option value="advanced">Apenas Avançada (Income Statement)</option>
+    </select>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Configuração Geral</div>
+  <div class="g2">
+    <div class="pr"><label>Ano base</label><input id="i-yr0" type="number" value="2025"></div>
+    <div class="pr"><label>Nº de anos</label><input id="i-nyr" type="number" value="5" min="3" max="10" onchange="rebuildProjYears()"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Preço actual ($)</label><input id="i-ppx" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>CAGR target (%)</label><input id="i-ct" type="number" value="12" step="0.5"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Textos das Projeções</div>
+  <div class="phint">Texto explicativo para cada cenário — aparece acima da tabela de projecções.</div>
+  <div class="pr"><label>Base Case — Texto</label><textarea id="pt-base" placeholder="Descreve as premissas do cenário base..."></textarea></div>
+  <div class="pr"><label>Bull Case — Texto</label><textarea id="pt-bull" placeholder="Descreve as premissas do cenário bull..."></textarea></div>
+  <div class="pr"><label>Bear Case — Texto</label><textarea id="pt-bear" placeholder="Descreve as premissas do cenário bear..."></textarea></div>
+</div>
+<div id="proj-simple-inputs">
+<div class="pg">
+  <div class="pgt">Projeção Simples — Base Case</div>
+  <div class="g2">
+    <div class="pr"><label>EPS actual ($)</label><input id="is-beps0" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Shares actuais (M)</label><input id="is-bsh0" type="number" placeholder="0"></div>
+  </div>
+  <div id="sproj-base-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="is-bplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="is-bpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="is-bphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Projeção Simples — Bull Case</div>
+  <div class="g2">
+    <div class="pr"><label>EPS actual ($)</label><input id="is-leps0" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Shares (M)</label><input id="is-lsh0" type="number" placeholder="0"></div>
+  </div>
+  <div id="sproj-bull-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="is-lplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="is-lpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="is-lphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Projeção Simples — Bear Case</div>
+  <div class="g2">
+    <div class="pr"><label>EPS actual ($)</label><input id="is-deps0" type="number" placeholder="0" step="0.01"></div>
+    <div class="pr"><label>Shares (M)</label><input id="is-dsh0" type="number" placeholder="0"></div>
+  </div>
+  <div id="sproj-bear-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="is-dplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="is-dpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="is-dphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+</div>
+<div id="proj-advanced-inputs">
+<div class="pg">
+  <div class="pgt">Projeção Avançada — Geral</div>
+  <div class="g2">
+    <div class="pr"><label>Receita ano 0 ($B)</label><input id="ia-rev0" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>COGS ano 0 ($B)</label><input id="ia-cogs0" type="number" placeholder="0" step="0.1"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>OPEX ano 0 ($B)</label><input id="ia-opex0" type="number" placeholder="0" step="0.1"></div>
+    <div class="pr"><label>D&A ano 0 ($M)</label><input id="ia-da0" type="number" placeholder="0" step="10"></div>
+  </div>
+  <div class="g2">
+    <div class="pr"><label>Juros líquidos ($M)</label><input id="ia-int0" type="number" placeholder="0" step="10"></div>
+    <div class="pr"><label>Taxa de imposto (%)</label><input id="ia-tax0" type="number" placeholder="21" step="0.5"></div>
+  </div>
+  <div class="pr"><label>Shares ano 0 (M)</label><input id="ia-sh0" type="number" placeholder="0"></div>
+</div>
+<div class="pg">
+  <div class="pgt">Projeção Avançada — Base Case</div>
+  <div id="aproj-base-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="ia-bplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="ia-bpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="ia-bphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Projeção Avançada — Bull Case</div>
+  <div id="aproj-bull-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="ia-lplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="ia-lpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="ia-lphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Projeção Avançada — Bear Case</div>
+  <div id="aproj-bear-rows"></div>
+  <div class="g3" style="margin-top:8px">
+    <div class="pr"><label>P/E saída Low</label><input id="ia-dplo" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída Mid</label><input id="ia-dpmi" type="number" placeholder="0"></div>
+    <div class="pr"><label>P/E saída High</label><input id="ia-dphi" type="number" placeholder="0"></div>
+  </div>
+</div>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+<!-- TAB PEERS -->
+<div class="ps" id="t-pr">
+<div class="pg">
+  <div class="pgt">Peers — Comparáveis</div>
+  <div class="phint">Preenchidos automaticamente após Fetch. Campos sem dados ficam como "—".</div>
+  <div id="peers-c"></div>
+  <button class="pb-btn bg" style="margin-top:8px" onclick="addPeer()">+ Peer Manual</button>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+<!-- TAB TEXTO -->
+<div class="ps" id="t-txt">
+<div class="pg">
+  <div class="pgt">Veredicto</div>
+  <div class="pr"><label>Valor justo central</label><input id="i-vf" placeholder="$300–$340"></div>
+  <div class="pr"><label>Margem de segurança</label>
+    <select id="i-ms"><option>Elevada (&gt;20%)</option><option selected>Razoável</option><option>Limitada</option><option>Negativa</option></select>
+  </div>
+  <div class="pr"><label>Recomendação</label>
+    <select id="i-rec"><option>Comprar</option><option selected>Comprar em fraqueza</option><option>Acompanhar</option><option>Não investir</option><option>Vender</option></select>
+  </div>
+  <div class="pr"><label>Convicção</label>
+    <select id="i-conv"><option>Alta</option><option selected>Média</option><option>Baixa</option></select>
+  </div>
+  <div class="pr"><label>Texto do veredicto</label>
+    <textarea id="i-vtxt" placeholder="Escreve aqui a tua tese de investimento..."></textarea>
+  </div>
+</div>
+<div class="pg">
+  <div class="pgt">Comentários por secção</div>
+  <div class="pr"><label>Snapshot</label><textarea id="c-sn"></textarea></div>
+  <div class="pr"><label>Múltiplos</label><textarea id="c-mu"></textarea></div>
+  <div class="pr"><label>Peers</label><textarea id="c-pe"></textarea></div>
+  <div class="pr"><label>DCF</label><textarea id="c-dc"></textarea></div>
+  <div class="pr"><label>GGM</label><textarea id="c-gg"></textarea></div>
+  <div class="pr"><label>Monte Carlo</label><textarea id="c-mc"></textarea></div>
+</div>
+<button class="pb-btn bp" onclick="go()">▶ Actualizar</button>
+</div>
+</div>
+</div>
+<button id="tog" class="open" onclick="togglePanel()">EDITOR</button>
+<div id="main">
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="logo" id="h-logo">AF</div>
+    <div class="hm" id="h-meta">Análise Fundamental · Valuation</div>
+  </div>
+  <span class="pill" id="h-pill">—</span>
+</header>
+<div class="hero">
+  <div class="h-lbl">Análise Fundamental · Valuation Completo</div>
+  <h1 class="h-ttl">Valuation <em id="h-nm">—</em></h1>
+  <div class="h-meta" id="h-hmeta">—</div>
+  <div class="h-snap" id="h-snap"></div>
+</div>
+<nav class="snav" id="main-nav">
+  <a href="#s01">01 Snapshot</a>
+  <a href="#s02">02 Múltiplos</a>
+  <a href="#s03">03 Peers</a>
+  <a href="#s04">04 DCF</a>
+  <a href="#s04b">05 DCF Inv.</a>
+  <a href="#s04c">06 Qualidade</a>
+  <a href="#s04d" id="nav-ggm" style="display:none">07 GGM</a>
+  <a href="#s05">08 Projeções</a>
+  <a href="#s06">09 Monte Carlo</a>
+  <a href="#s07">10 Triangulação</a>
+</nav>
+<!-- 01 SNAPSHOT -->
+<section class="sec" id="s01">
+  <div class="sn">01 · Snapshot de Mercado</div>
+  <h2 class="st">Onde está o preço hoje</h2>
+  <p class="ss" id="s01-sub">Dados chave de mercado.</p>
+  <div class="expl"><strong>Como ler</strong>O <em>FCF Yield</em> mede quanto de caixa livre a empresa gera por dólar investido. O <em>Shareholder Yield</em> soma dividendo e buyback. O <em>Earnings Yield</em> é o inverso do P/E — compara com o yield das obrigações. O <em>ROIC vs WACC</em> — se ROIC &gt; WACC, a empresa cria valor económico.</div>
+  <div class="cg" id="snap-cards"></div>
+  <div class="cmt" id="cmt-sn" style="display:none"></div>
+</section>
+<!-- 02 MÚLTIPLOS -->
+<section class="sec" id="s02">
+  <div class="sn">02 · Múltiplos de Valuation</div>
+  <h2 class="st">Actuais vs. Médias Históricas 5A + Preço Implícito</h2>
+  <p class="ss">Cada múltiplo vs. a sua média histórica de 5 anos. O Preço Implícito mostra o preço justo se o múltiplo regressar à média histórica.</p>
+  <div class="expl"><strong>Como interpretar</strong><em>Desconto</em> = mais barato que o historial. <em>Prémio</em> = mercado paga acima da média. O <strong>Preço Implícito</strong> serve como âncora de valorização. O <strong>PEG</strong> ajusta o P/E ao crescimento (abaixo de 1× = barato). <strong>EV/NOPAT</strong> é o múltiplo mais puro sobre o lucro operacional real.</div>
+  <div class="tw"><table id="mult-tbl"></table></div>
+  <div id="mult-sum" style="margin-top:14px;padding:13px 17px;background:var(--paper2);border:1px solid var(--rule);font-size:13px;font-family:var(--mono)"></div>
+  <div class="cmt" id="cmt-mu" style="display:none"></div>
+</section>
+<!-- 03 PEERS -->
+<section class="sec" id="s03">
+  <div class="sn">03 · Comparação com Peers</div>
+  <h2 class="st" id="s03-ttl">Análise Competitiva</h2>
+  <p class="ss" id="s03-sub">Posicionamento relativo face aos principais concorrentes.</p>
+  <div class="expl"><strong>Como usar</strong>A empresa (★) comparada com concorrentes. Margens superiores com múltiplos inferiores = possível subavaliação relativa. A <strong>Regra dos 40</strong> (Rev Growth + FCF Margin) acima de 40 é excelente.</div>
+  <div class="tw"><table id="peers-tbl"></table></div>
+  <div class="cmt" id="cmt-pe" style="display:none"></div>
+</section>
+<!-- 04 DCF -->
+<section class="sec" id="s04">
+  <div class="sn">04 · DCF — Fluxos de Caixa Descontados</div>
+  <h2 class="st">Projeção Ano a Ano · 3 Cenários · WACC Detalhado</h2>
+  <p class="ss">DCF completo com WACC calculado pelo CAPM, crescimento anual livre por ano e análise de sensibilidade avançada.</p>
+  <div class="expl"><strong>Como ler</strong>O DCF desconta FCFs futuros ao presente pelo WACC. O <strong>Valor Terminal</strong> representa 60–80% do valor total. O WACC é calculado pelo CAPM: <strong>Ke = Rf + β × ERP</strong>, depois ponderado: <strong>WACC = Ke × E% + Kd × (1-t) × D%</strong>.</div>
+  <div id="dcf-wacc-box" style="background:var(--paper2);border:1px solid var(--rule);padding:16px 22px;margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px"></div>
+  <div class="scs" id="dcf-scs"></div>
+  <h3 style="font-family:var(--serif);font-size:19px;margin-bottom:14px;margin-top:34px">FCFs Projetados — Cenário Base</h3>
+  <div class="tw"><table class="dcft" id="dcf-yr" style="font-size:12px"></table></div>
+  <h3 style="font-family:var(--serif);font-size:19px;margin-bottom:14px;margin-top:34px">Sensibilidade WACC × Valor Terminal</h3>
+  <div class="expl warn"><strong>Leitura</strong>★ = cenário base. Verde = upside. Vermelho = downside.</div>
+  <div class="tw"><table class="stbl" id="sens-tbl"></table></div>
+  <div class="cmt" id="cmt-dc" style="display:none"></div>
+</section>
+<!-- 04b DCF INVERSO -->
+<section class="sec" id="s04b">
+  <div class="sn">05 · DCF Inverso</div>
+  <h2 class="st">O que o mercado está a assumir</h2>
+  <p class="ss">O DCF inverso responde: "Dado o preço actual, qual o crescimento de FCF que o mercado está a descontar?" É o teste de sanidade mais poderoso do valuation.</p>
+  <div class="inv-explain">
+    <h4>Como funciona o DCF Inverso</h4>
+    <p>Em vez de estimar um preço, <strong>partes do preço actual</strong> e resolves o modelo ao contrário: encontras o CAGR de FCF que, descontado ao WACC, justifica exactamente o preço de mercado.</p>
+    <div class="formula">Preço actual → EV implícito → resolve CAGR tal que: Σ FCF(t)/(1+WACC)^t + TV/(1+WACC)^n = EV</div>
+    <p>A pergunta fundamental é: <strong>"Este crescimento é realista?"</strong></p>
+    <ul>
+      <li><strong style="color:var(--red)">Vermelho (&gt;15%)</strong> — crescimento muito agressivo. O mercado exige muito. Alto risco se a empresa não entregar.</li>
+      <li><strong style="color:var(--gold)">Âmbar (8–15%)</strong> — exigente mas alcançável para empresas de qualidade em expansão.</li>
+      <li><strong style="color:var(--grn)">Verde (&lt;8%)</strong> — conservador. O mercado está a descontar crescimento modesto. Existe margem de segurança se a empresa crescer mais.</li>
+    </ul>
+    <p style="margin-top:8px">A tabela varia o <strong>WACC</strong> (linhas) e o <strong>número de anos de projecção</strong> (colunas), mostrando como a exigência do mercado muda com cada combinação. ★ = cenário base do teu modelo.</p>
+  </div>
+  <div id="inv-result-box" class="inv-result-box"></div>
+  <div class="tw"><table class="stbl" id="inv-tbl"></table></div>
+</section>
+<!-- 04c QUALIDADE -->
+<section class="sec" id="s04c">
+  <div class="sn">06 · Retornos de Capital &amp; Qualidade Operacional</div>
+  <h2 class="st">ROIC · Lucro Económico · Regra dos 40</h2>
+  <p class="ss">Métricas de qualidade: eficiência de capital, sustentabilidade e criação de valor económico real.</p>
+  <div class="expl good"><strong>Porquê o ROIC importa</strong>Se ROIC &gt; WACC consistentemente, a empresa cria valor. O <strong>Lucro Económico</strong> = (ROIC – WACC) × Capital Investido. A <strong>Regra dos 40</strong> acima de 40 é excelente, acima de 60 é excepcional.</div>
+  <div class="tw"><table class="qtbl" id="qual-tbl"></table></div>
+</section>
+<!-- 04d GGM -->
+<section class="sec" id="s04d" style="display:none">
+  <div class="sn">07 · GGM — Gordon Growth Model</div>
+  <h2 class="st">Valorização por Dividendos Descontados</h2>
+  <p class="ss">Para empresas com dividendos consistentes e crescentes.</p>
+  <div class="expl"><strong>Como funciona</strong>Valor = D1 / (Ke – g). Muito sensível ao spread Ke – g. Usa sempre em paralelo com DCF e múltiplos.</div>
+  <div id="ggm-content"></div>
+  <div class="cmt" id="cmt-gg" style="display:none"></div>
+</section>
+<!-- 05 PROJECTIONS -->
+<section class="sec" id="s05">
+  <div class="sn">08 · Projeções Financeiras</div>
+  <h2 class="st" id="s05-title">Projeções — Base · Bull · Bear</h2>
+  <p class="ss" id="s05-sub">Projeções anuais com preços-alvo implícitos em cada cenário.</p>
+  <div id="proj-simple-section">
+    <div class="reason-box">
+      <strong>Metodologia — Projeção Simples (EPS × P/E)</strong>
+      <ul>
+        <li><strong>EPS Growth:</strong> Crescimento do lucro por acção. Considera crescimento da receita, alavancagem operacional e buybacks.</li>
+        <li><strong>P/E de saída:</strong> Múltiplo de avaliação no ano terminal. Usa a média histórica de 5 anos como âncora.</li>
+        <li><strong>CAGR MID:</strong> Retorno anualizado do preço actual ao preço mid do ano terminal.</li>
+        <li><strong>Preço máx. CAGR target:</strong> O preço máximo que podes pagar hoje para atingires o retorno anualizado definido.</li>
+      </ul>
+    </div>
+    <div id="proj-simple-tabs" class="sec-tabs"></div>
+    <div id="proj-simple-content"></div>
+  </div>
+  <div id="proj-adv-section" style="margin-top:48px">
+    <div style="border-top:2px solid var(--rule);padding-top:34px;margin-bottom:26px">
+      <div class="sn">08b · Projeção Avançada</div>
+      <h3 style="font-family:var(--serif);font-size:24px;margin-bottom:8px">Income Statement Completo</h3>
+      <p class="ss">Constrói o income statement ano a ano: Receita → COGS → Gross Profit → OPEX → Operating Income → Net Income → EPS → Preço.</p>
+    </div>
+    <div class="reason-box">
+      <strong>Metodologia — Projeção Avançada (Income Statement)</strong>
+      <ul>
+        <li><strong>Rev Growth:</strong> Crescimento da receita — orgânico, expansão geográfica, pricing power.</li>
+        <li><strong>COGS Growth:</strong> Pode divergir da receita com economia de escala ou pressão inflacionária.</li>
+        <li><strong>OPEX Growth:</strong> Empresas com alavancagem operacional têm OPEX a crescer mais lentamente que a receita.</li>
+        <li><strong>D&A Growth:</strong> Cresce com os investimentos em CapEx. Normalmente mais estável.</li>
+        <li><strong>Share Dilution/Buyback:</strong> Negativo = buybacks (aumentam EPS). Positivo = diluição.</li>
+      </ul>
+    </div>
+    <div id="proj-adv-tabs" class="sec-tabs"></div>
+    <div id="proj-adv-content"></div>
+  </div>
+  <div class="cmt" id="cmt-pr" style="display:none"></div>
+</section>
+<!-- 06 MC -->
+<section class="sec" id="s06">
+  <div class="sn">09 · Simulação Monte Carlo</div>
+  <h2 class="st">10.000 Iterações Probabilísticas</h2>
+  <p class="ss">WACC e crescimento de FCF tratados como distribuições normais. O modelo corre 10.000 combinações e gera a distribuição completa de valores intrínsecos.</p>
+  <div class="expl"><strong>Porque usar Monte Carlo</strong>Um DCF dá um único número — o Monte Carlo mostra a distribuição completa. O <strong>P(valor &gt; preço)</strong> indica em que % dos cenários a empresa está subavaliada — acima de 65% sugere assimetria favorável.</div>
+  <div id="mc-load" style="font-family:var(--mono);font-size:12px;color:var(--ink4);padding:10px 0">A correr simulação…</div>
+  <div class="mcs" id="mc-stats" style="display:none"></div>
+  <canvas id="mc-cvs" style="display:none"></canvas>
+  <div id="mc-leg" style="display:none;font-family:var(--mono);font-size:11px;color:var(--ink4);gap:16px;flex-wrap:wrap;margin-top:7px"></div>
+  <div class="cmt" id="cmt-mc" style="display:none"></div>
+</section>
+<!-- 07 TRIANGULAÇÃO -->
+<section class="sec" id="s07">
+  <div class="sn">10 · Triangulação</div>
+  <h2 class="st">Football Field — Síntese de Todos os Métodos</h2>
+  <p class="ss">Cada metodologia gera um intervalo de valor justo. A linha vermelha marca o preço actual.</p>
+  <div class="expl good"><strong>Como interpretar</strong>Procura convergência — se DCF, múltiplos históricos, Monte Carlo e consenso de analistas apontam todos acima do preço actual, a tese fica mais sólida.</div>
+  <div id="ff-wrap"></div>
+  <div class="verd" id="verd-box"></div>
+</section>
+<footer class="ft">
+  <div class="ft-d">Documento de apoio à análise fundamental para fins educativos e informativos. Não constitui recomendação de investimento. Os modelos assentam em pressupostos do analista e são sensíveis a alterações. Rentabilidades passadas não garantem resultados futuros.</div>
+</footer>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const FMP_KEY='hLY17fnfOQjhl9DwWvu5MMJO2kNvpo1g';
+const FH_KEY='d88v9v9r01qs9ff6biggd88v9v9r01qs9ff6bih0';
+const AV_KEY='GN49AOK4Y4WMYO0J';
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const gv=id=>{const el=$(id);if(!el)return 0;const v=parseFloat(el.value);return isNaN(v)?0:v;};
+const gs=id=>$(id)?.value?.trim()||'';
+function sv(id,v,dec){
+  const el=$(id);
+  if(!el)return;
+  if(v===null||v===undefined)return;
+  const n=Number(v);
+  if(isNaN(n))return;
+  if(dec===undefined)el.value=n;
+  else el.value=n.toFixed(dec);
+}
+function svStr(id,v){if($(id)&&v&&String(v).trim())$(id).value=String(v).trim();}
+
+// ═══════════════════════════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════════════════════════
+const STORAGE_KEY='valuation_companies_v2';
+function getSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}catch{return{}}}
+function refreshSaveList(){
+  const sel=$('sb-sel');const cur=sel.value;
+  const data=getSaved();sel.innerHTML='<option value="">— Carregar —</option>';
+  Object.keys(data).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;if(k===cur)o.selected=true;sel.appendChild(o);});
+}
+function saveCompany(){
+  const name=gs('sb-name').trim();if(!name){alert('Dá um nome antes de guardar.');return;}
+  const inputs={};
+  document.querySelectorAll('#panel input,#panel select,#panel textarea').forEach(el=>{if(el.id)inputs[el.id]=el.value;});
+  inputs['_peers']=JSON.stringify(peers);
+  inputs['_dcfGrowth']=JSON.stringify(dcfGrowthYrs);
+  inputs['_projYears']=JSON.stringify(projYearInputs);
+  const data=getSaved();data[name]=inputs;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  $('sb-name').value=name;refreshSaveList();$('sb-sel').value=name;showMsg('✓ Guardado!');
+}
+function loadCompany(name){
+  if(!name)return;
+  const data=getSaved();const inputs=data[name];if(!inputs)return;
+  Object.keys(inputs).forEach(id=>{
+    if(id.startsWith('_'))return;
+    const el=$(id);if(!el)return;el.value=inputs[id];
+  });
+  if(inputs['_peers']){try{peers=JSON.parse(inputs['_peers']);renderPeersEditor();}catch{}}
+  if(inputs['_dcfGrowth']){try{dcfGrowthYrs=JSON.parse(inputs['_dcfGrowth']);renderDcfGrowthRows();}catch{}}
+  if(inputs['_projYears']){try{projYearInputs=JSON.parse(inputs['_projYears']);rebuildProjYears(true);}catch{}}
+  $('sb-name').value=name;
+  onTvmChange();updateWaccDisplay();go();showMsg('✓ Carregado!');
+}
+function deleteCompany(){
+  const name=$('sb-sel').value;if(!name)return;
+  if(!confirm(`Apagar "${name}"?`))return;
+  const data=getSaved();delete data[name];
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  refreshSaveList();showMsg('✓ Apagado');
+}
+function showMsg(txt){$('sb-msg').textContent=txt;$('sb-msg').style.opacity=1;setTimeout(()=>$('sb-msg').style.opacity=0,2500);}
+
+// ═══════════════════════════════════════════════════════════════
+// WACC CALC
+// ═══════════════════════════════════════════════════════════════
+function calcWacc(){
+  const rf=gv('i-rf'),beta=gv('i-beta'),erp=gv('i-erp'),scp=gv('i-scp');
+  const kd=gv('i-kd'),tax=gv('i-tax'),we=gv('i-we'),wd=gv('i-wd');
+  const ke=rf+beta*erp+scp;
+  const wD=wd>0?wd:(100-we);
+  const wE=we>0?we:(100-wD);
+  const wacc=ke*(wE/100)+kd*(1-tax/100)*(wD/100);
+  return{ke,wacc};
+}
+function updateWaccDisplay(){
+  const{ke,wacc}=calcWacc();
+  const kd=$('ke-display'),wd=$('wacc-calc-display');
+  if(kd)kd.textContent=ke>0?ke.toFixed(2)+'%':'—';
+  if(wd)wd.textContent=wacc>0?wacc.toFixed(2)+'%':'—';
+}
+function applyCalcWacc(){
+  const{wacc}=calcWacc();
+  if(wacc>0){sv('i-wacc',wacc,2);updateWaccDisplay();}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FETCH — robusto, nunca inventa
+// ═══════════════════════════════════════════════════════════════
+async function safeJson(url){
+  try{
+    const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if(!r.ok)return null;
+    const j=await r.json();
+    return j;
+  }catch(e){return null;}
+}
+
+function setIfValid(id,val,dec){
+  if(val===undefined||val===null||val===''||val==='None'||val==='0'||val==='N/A')return false;
+  const n=parseFloat(val);
+  if(isNaN(n)||n===0)return false;
+  sv(id,n,dec);
+  return true;
+}
+function setStrIfValid(id,val){
+  if(!val||val==='None'||val==='N/A'||val===''||val==='null')return false;
+  svStr(id,val);return true;
+}
+
+async function doFetch(){
+  const t=gs('i-tkr').toUpperCase().trim();
+  if(!t){$('fst').innerHTML='<span class="er">Introduz um ticker</span>';return;}
+  $('fst').innerHTML=`<span class="warn">🔄 A carregar ${t}…</span>`;
+
+  let ok=false;
+
+  // ── FMP ──────────────────────────────────────────────────────
+  try{
+    const [profileArr,ratiosArr,metricsArr,targetsData,peersData]=await Promise.all([
+      safeJson(`https://financialmodelingprep.com/api/v3/profile/${t}?apikey=${FMP_KEY}`),
+      safeJson(`https://financialmodelingprep.com/api/v3/ratios-ttm/${t}?apikey=${FMP_KEY}`),
+      safeJson(`https://financialmodelingprep.com/api/v3/key-metrics-ttm/${t}?apikey=${FMP_KEY}`),
+      safeJson(`https://financialmodelingprep.com/api/v3/price-target-consensus/${t}?apikey=${FMP_KEY}`),
+      safeJson(`https://financialmodelingprep.com/api/v3/stock_peers?symbol=${t}&apikey=${FMP_KEY}`),
+    ]);
+
+    const p=Array.isArray(profileArr)&&profileArr.length>0?profileArr[0]:null;
+    const r=Array.isArray(ratiosArr)&&ratiosArr.length>0?ratiosArr[0]:{};
+    const m=Array.isArray(metricsArr)&&metricsArr.length>0?metricsArr[0]:{};
+
+    if(!p||!p.price||p.price===0)throw new Error('FMP: dados insuficientes');
+
+    // Identidade
+    setStrIfValid('i-nm',p.companyName);
+    setStrIfValid('i-ex',p.exchangeShortName);
+    setStrIfValid('i-country',p.country);
+    if(p.sector||p.industry)setStrIfValid('i-sec',[p.sector,p.industry].filter(Boolean).join(' / '));
+
+    // Cotação
+    setIfValid('i-px',p.price,2);
+    setIfValid('i-ppx',p.price,2);
+    if(p.mktCap>0)setIfValid('i-mc',p.mktCap/1e9,2);
+    setIfValid('i-hi',p['52WeekHigh'],2);
+    setIfValid('i-lo',p['52WeekLow'],2);
+    if(p.sharesOutstanding>0){
+      setIfValid('i-sh',p.sharesOutstanding/1e6,0);
+      setIfValid('ia-sh0',p.sharesOutstanding/1e6,0);
+      setIfValid('is-bsh0',p.sharesOutstanding/1e6,0);
+      setIfValid('is-lsh0',p.sharesOutstanding/1e6,0);
+      setIfValid('is-dsh0',p.sharesOutstanding/1e6,0);
+    }
+
+    // Dividendos
+    setIfValid('i-dpa',p.lastDiv,2);
+    setIfValid('i-gdpa',p.lastDiv,2);
+    if(r.dividendYieldTTM>0){
+      setIfValid('i-dy',r.dividendYieldTTM*100,2);
+      setIfValid('i-dy5',r.dividendYieldTTM*100*0.9,2);
+    }
+    setIfValid('i-pout',r.payoutRatioTTM>0?r.payoutRatioTTM*100:null,1);
+
+    // Net Debt
+    if(m.netDebtTTM!==undefined&&m.netDebtTTM!==null&&!isNaN(m.netDebtTTM)){
+      sv('i-nd',m.netDebtTTM/1e9,2);
+      sv('i-nddcf',m.netDebtTTM/1e9,2);
+    }
+
+    // Receita
+    let revB=0;
+    if(m.revenuePerShareTTM>0&&p.sharesOutstanding>0){
+      revB=m.revenuePerShareTTM*p.sharesOutstanding/1e9;
+      setIfValid('i-rv',revB,2);
+      setIfValid('ia-rev0',revB,2);
+    }
+
+    // Net Income
+    if(m.netIncomePerShareTTM&&p.sharesOutstanding>0){
+      const ni=m.netIncomePerShareTTM*p.sharesOutstanding/1e9;
+      setIfValid('i-ni',ni,2);
+    }
+
+    // FCF
+    if(m.freeCashFlowPerShareTTM&&p.sharesOutstanding>0){
+      const fcfB=m.freeCashFlowPerShareTTM*p.sharesOutstanding/1e9;
+      if(fcfB>0){
+        setIfValid('i-fc',fcfB,2);
+        setIfValid('i-fcf0',fcfB*1000,0);
+      }
+      setIfValid('i-fca',m.freeCashFlowPerShareTTM,2);
+    }
+
+    // EBITDA
+    if(r.ebitdaratioTTM>0&&revB>0)setIfValid('i-eb',r.ebitdaratioTTM*revB,2);
+
+    // EBIT
+    if(r.operatingProfitMarginTTM>0){
+      setIfValid('i-eim',r.operatingProfitMarginTTM*100,1);
+      if(revB>0)setIfValid('i-eit',r.operatingProfitMarginTTM*revB,2);
+    }
+
+    // Margens
+    setIfValid('i-nmm',r.netProfitMarginTTM>0?r.netProfitMarginTTM*100:null,1);
+    setIfValid('i-gm',r.grossProfitMarginTTM>0?r.grossProfitMarginTTM*100:null,1);
+    setIfValid('i-fm',r.freeCashFlowMarginTTM>0?r.freeCashFlowMarginTTM*100:null,1);
+
+    // Crescimento
+    if(r.revenueGrowthTTM!==undefined&&r.revenueGrowthTTM!==null)sv('i-rg',r.revenueGrowthTTM*100,1);
+    const epsGrowthVal=r.epsgrowthTTM??r.epsGrowthTTM;
+    if(epsGrowthVal!==undefined&&epsGrowthVal!==null)sv('i-eg',epsGrowthVal*100,1);
+
+    // ROIC
+    setIfValid('i-roi',r.returnOnCapitalEmployedTTM>0?r.returnOnCapitalEmployedTTM*100:null,1);
+
+    // Múltiplos históricos (usando TTM como proxy)
+    setIfValid('i-pe5',r.priceEarningsRatioTTM>0?r.priceEarningsRatioTTM:null,1);
+    setIfValid('i-ev5',r.enterpriseValueMultipleTTM>0?r.enterpriseValueMultipleTTM:null,1);
+    setIfValid('i-pf5',r.priceToFreeCashFlowsRatioTTM>0?r.priceToFreeCashFlowsRatioTTM:null,1);
+    setIfValid('i-ps5',r.priceSalesRatioTTM>0?r.priceSalesRatioTTM:null,1);
+    setIfValid('i-en5',m.evToOperatingCashFlowTTM>0?m.evToOperatingCashFlowTTM:null,1);
+
+    // EPS
+    if(p.price>0&&r.priceEarningsRatioTTM>0){
+      const eps=p.price/r.priceEarningsRatioTTM;
+      if(eps>0){
+        sv('i-eps',eps,2);
+        sv('is-beps0',eps,2);sv('is-leps0',eps,2);sv('is-deps0',eps,2);
+      }
+    }
+
+    // Consenso
+    if(targetsData?.targetConsensus>0)setIfValid('i-cpt',targetsData.targetConsensus,0);
+
+    // CapEx
+    if(m.capexPerShareTTM&&p.sharesOutstanding>0)setIfValid('i-cx',Math.abs(m.capexPerShareTTM)*p.sharesOutstanding/1e9,2);
+
+    // Estrutura de capital para WACC
+    if(r.debtToEquityRatioTTM>0){
+      const dPct=r.debtToEquityRatioTTM/(1+r.debtToEquityRatioTTM)*100;
+      if(dPct>0&&dPct<100){sv('i-wd',dPct,0);sv('i-we',100-dPct,0);}
+    }
+
+    // PEERS
+    if(peersData?.peersList?.length>0){
+      $('fst').innerHTML=`<span class="warn">🔄 A carregar peers…</span>`;
+      try{
+        const peerTickers=peersData.peersList.slice(0,5);
+        const peerResults=await Promise.all(
+          peerTickers.map(async pt=>{
+            const [pp,pr]=await Promise.all([
+              safeJson(`https://financialmodelingprep.com/api/v3/profile/${pt}?apikey=${FMP_KEY}`),
+              safeJson(`https://financialmodelingprep.com/api/v3/ratios-ttm/${pt}?apikey=${FMP_KEY}`),
+            ]);
+            const prof=Array.isArray(pp)&&pp.length>0?pp[0]:null;
+            const rat=Array.isArray(pr)&&pr.length>0?pr[0]:{};
+            if(!prof)return null;
+            const pRev=rat.revenueGrowthTTM!==undefined?rat.revenueGrowthTTM*100:null;
+            const pNm=rat.netProfitMarginTTM>0?rat.netProfitMarginTTM*100:null;
+            const pFm=rat.freeCashFlowMarginTTM>0?rat.freeCashFlowMarginTTM*100:null;
+            const pPe=rat.priceEarningsRatioTTM>0?rat.priceEarningsRatioTTM:null;
+            const pEv=rat.enterpriseValueMultipleTTM>0?rat.enterpriseValueMultipleTTM:null;
+            const pPs=rat.priceSalesRatioTTM>0?rat.priceSalesRatioTTM:null;
+            const pRoi=rat.returnOnCapitalEmployedTTM>0?rat.returnOnCapitalEmployedTTM*100:null;
+            const pR40=pRev!==null&&pFm!==null?pRev+pFm:null;
+            return{
+              t:prof.symbol||pt,n:prof.companyName||pt,
+              pf:pPe!==null?pPe.toFixed(1)+'×':'—',
+              ev:pEv!==null?pEv.toFixed(1)+'×':'—',
+              ps:pPs!==null?pPs.toFixed(1)+'×':'—',
+              ro:pRoi!==null?pRoi.toFixed(1)+'%':'—',
+              nm:pNm!==null?pNm.toFixed(1)+'%':'—',
+              rg:pRev!==null?pRev.toFixed(1)+'%':'—',
+              r40:pR40!==null?pR40.toFixed(0):'—',
+              rt:'—'
+            };
+          })
+        );
+        peers=peerResults.filter(Boolean);
+        renderPeersEditor();
+      }catch(pe){console.warn('Peers fetch failed:',pe);}
+    }
+
+    ok=true;
+    $('fst').innerHTML=`<span class="ok">✓ ${t} via FMP — ${new Date().toLocaleTimeString('pt-PT')}</span>`;
+
+  }catch(e){
+    console.warn('FMP failed:',e.message);
+    $('fst').innerHTML=`<span class="warn">⚠ FMP falhou — Finnhub…</span>`;
+  }
+
+  // ── FINNHUB FALLBACK ─────────────────────────────────────────
+  if(!ok){
+    try{
+      const[quote,prof,met]=await Promise.all([
+        safeJson(`https://finnhub.io/api/v1/quote?symbol=${t}&token=${FH_KEY}`),
+        safeJson(`https://finnhub.io/api/v1/stock/profile2?symbol=${t}&token=${FH_KEY}`),
+        safeJson(`https://finnhub.io/api/v1/stock/metric?symbol=${t}&metric=all&token=${FH_KEY}`),
+      ]);
+      if(!quote||!quote.c||quote.c===0)throw new Error('Finnhub: sem cotação');
+      const M=met?.metric||{};
+      setIfValid('i-px',quote.c,2);setIfValid('i-ppx',quote.c,2);
+      setIfValid('i-hi',quote.h,2);setIfValid('i-lo',quote.l,2);
+      setStrIfValid('i-nm',prof?.name);
+      setStrIfValid('i-ex',prof?.exchange);
+      setStrIfValid('i-country',prof?.country);
+      setStrIfValid('i-sec',prof?.finnhubIndustry);
+      if(prof?.marketCapitalization>0)setIfValid('i-mc',prof.marketCapitalization/1e3,2);
+      if(prof?.shareOutstanding>0){
+        setIfValid('i-sh',prof.shareOutstanding,0);
+        setIfValid('ia-sh0',prof.shareOutstanding,0);
+        setIfValid('is-bsh0',prof.shareOutstanding,0);
+        setIfValid('is-lsh0',prof.shareOutstanding,0);
+        setIfValid('is-dsh0',prof.shareOutstanding,0);
+      }
+      setIfValid('i-pe5',M.peNormalizedAnnual,1);
+      if(M.epsNormalizedAnnual){
+        sv('i-eps',M.epsNormalizedAnnual,2);
+        sv('is-beps0',M.epsNormalizedAnnual,2);
+        sv('is-leps0',M.epsNormalizedAnnual,2);
+        sv('is-deps0',M.epsNormalizedAnnual,2);
+      }
+      setIfValid('i-hi',M['52WeekHigh'],2);setIfValid('i-lo',M['52WeekLow'],2);
+      if(M.dividendYieldIndicatedAnnual>0){
+        setIfValid('i-dy',M.dividendYieldIndicatedAnnual,2);
+        setIfValid('i-dy5',M.dividendYieldIndicatedAnnual*0.9,2);
+      }
+      setIfValid('i-pout',M.payoutRatioAnnual,1);
+      setIfValid('i-roi',M.roiAnnual,1);
+      setIfValid('i-gm',M.grossMarginAnnual,1);
+      setIfValid('i-nmm',M.netProfitMarginAnnual,1);
+      setIfValid('i-eim',M.operatingMarginAnnual,1);
+      if(M.revenueGrowth5Y!==undefined)sv('i-rg',M.revenueGrowth5Y,1);
+
+      const fpData=await safeJson(`https://finnhub.io/api/v1/stock/peers?symbol=${t}&token=${FH_KEY}`);
+      if(Array.isArray(fpData)&&fpData.length>1){
+        peers=fpData.slice(1,5).map(pt=>({t:pt,n:pt,pf:'—',ev:'—',ps:'—',ro:'—',nm:'—',rg:'—',r40:'—',rt:'—'}));
+        renderPeersEditor();
+      }
+      ok=true;
+      $('fst').innerHTML=`<span class="ok">✓ ${t} via Finnhub</span>`;
+    }catch(e){
+      console.warn('Finnhub failed:',e.message);
+      $('fst').innerHTML=`<span class="warn">⚠ Finnhub falhou — AlphaVantage…</span>`;
+    }
+  }
+
+  // ── ALPHAVANTAGE FALLBACK ─────────────────────────────────────
+  if(!ok){
+    try{
+      const[ov,qr]=await Promise.all([
+        safeJson(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${t}&apikey=${AV_KEY}`),
+        safeJson(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${t}&apikey=${AV_KEY}`),
+      ]);
+      const q=qr?.['Global Quote']||{};
+      const px2=parseFloat(q['05. price']);
+      if(!px2||isNaN(px2)||px2===0)throw new Error('AV: sem dados');
+      setIfValid('i-px',px2,2);setIfValid('i-ppx',px2,2);
+      setStrIfValid('i-nm',ov?.Name);
+      setStrIfValid('i-ex',ov?.Exchange);
+      setStrIfValid('i-country',ov?.Country);
+      if(ov?.Sector||ov?.Industry)setStrIfValid('i-sec',[ov.Sector,ov.Industry].filter(Boolean).join(' / '));
+      if(ov?.MarketCapitalization)setIfValid('i-mc',parseFloat(ov.MarketCapitalization)/1e9,2);
+      if(ov?.SharesOutstanding)setIfValid('i-sh',parseFloat(ov.SharesOutstanding)/1e6,0);
+      if(ov?.EPS)sv('i-eps',parseFloat(ov.EPS),2);
+      if(ov?.PERatio&&parseFloat(ov.PERatio)>0)setIfValid('i-pe5',parseFloat(ov.PERatio),1);
+      if(ov?.EVToEBITDA&&parseFloat(ov.EVToEBITDA)>0)setIfValid('i-ev5',parseFloat(ov.EVToEBITDA),1);
+      if(ov?.PriceToSalesRatioTTM&&parseFloat(ov.PriceToSalesRatioTTM)>0)setIfValid('i-ps5',parseFloat(ov.PriceToSalesRatioTTM),1);
+      if(ov?.DividendYield&&parseFloat(ov.DividendYield)>0)setIfValid('i-dy',parseFloat(ov.DividendYield)*100,2);
+      if(ov?.DividendPerShare&&parseFloat(ov.DividendPerShare)>0)setIfValid('i-dpa',parseFloat(ov.DividendPerShare),2);
+      if(ov?.ReturnOnEquityTTM)setIfValid('i-roi',parseFloat(ov.ReturnOnEquityTTM)*100,1);
+      if(ov?.OperatingMarginTTM)setIfValid('i-eim',parseFloat(ov.OperatingMarginTTM)*100,1);
+      if(ov?.ProfitMargin)setIfValid('i-nmm',parseFloat(ov.ProfitMargin)*100,1);
+      if(ov?.RevenueTTM&&parseFloat(ov.RevenueTTM)>0){setIfValid('i-rv',parseFloat(ov.RevenueTTM)/1e9,2);setIfValid('ia-rev0',parseFloat(ov.RevenueTTM)/1e9,2);}
+      if(ov?.EBITDA&&parseFloat(ov.EBITDA)>0)setIfValid('i-eb',parseFloat(ov.EBITDA)/1e9,2);
+      if(ov?.AnalystTargetPrice&&parseFloat(ov.AnalystTargetPrice)>0)setIfValid('i-cpt',parseFloat(ov.AnalystTargetPrice),0);
+      if(ov?.['52WeekHigh'])setIfValid('i-hi',parseFloat(ov['52WeekHigh']),2);
+      if(ov?.['52WeekLow'])setIfValid('i-lo',parseFloat(ov['52WeekLow']),2);
+      ok=true;
+      $('fst').innerHTML=`<span class="ok">✓ ${t} via AlphaVantage</span>`;
+    }catch(e){
+      $('fst').innerHTML=`<span class="er">✗ Todas as APIs falharam. Preenche manualmente.</span>`;
+      return;
+    }
+  }
+
+  updateWaccDisplay();
+  go();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PEERS
+// ═══════════════════════════════════════════════════════════════
+let peers=[];
+function addPeer(){peers.push({t:'PEER',n:'Nome',pf:'—',ev:'—',ps:'—',ro:'—',nm:'—',rg:'—',r40:'—',rt:'—'});renderPeersEditor();}
+function removePeer(i){peers.splice(i,1);renderPeersEditor();}
+function renderPeersEditor(){
+  const c=$('peers-c');c.innerHTML='';
+  peers.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='peer-card';
+    d.innerHTML=`<div class="peer-hd"><span>${p.t} · ${p.n}</span><button class="rmv" onclick="removePeer(${i})">✕</button></div>
+    <div class="g2"><div class="pr"><label>Ticker</label><input value="${p.t}" onchange="peers[${i}].t=this.value"></div><div class="pr"><label>Nome</label><input value="${p.n}" onchange="peers[${i}].n=this.value"></div></div>
+    <div class="g2"><div class="pr"><label>P/E Fwd</label><input value="${p.pf}" onchange="peers[${i}].pf=this.value"></div><div class="pr"><label>EV/EBITDA</label><input value="${p.ev}" onchange="peers[${i}].ev=this.value"></div></div>
+    <div class="g2"><div class="pr"><label>P/Vendas</label><input value="${p.ps}" onchange="peers[${i}].ps=this.value"></div><div class="pr"><label>ROIC</label><input value="${p.ro}" onchange="peers[${i}].ro=this.value"></div></div>
+    <div class="g2"><div class="pr"><label>Net Margin</label><input value="${p.nm}" onchange="peers[${i}].nm=this.value"></div><div class="pr"><label>Rev Growth</label><input value="${p.rg}" onchange="peers[${i}].rg=this.value"></div></div>
+    <div class="g2"><div class="pr"><label>Regra dos 40</label><input value="${p.r40}" onchange="peers[${i}].r40=this.value"></div><div class="pr"><label>Rating</label><input value="${p.rt}" onchange="peers[${i}].rt=this.value"></div></div>`;
+    c.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DCF GROWTH ROWS
+// ═══════════════════════════════════════════════════════════════
+let dcfGrowthYrs=[{yr:1,g:10},{yr:2,g:9},{yr:3,g:8},{yr:4,g:7},{yr:5,g:6}];
+function addDcfYr(){const l=dcfGrowthYrs[dcfGrowthYrs.length-1];dcfGrowthYrs.push({yr:l.yr+1,g:Math.max(2,l.g-1)});renderDcfGrowthRows();}
+function rmDcfYr(){if(dcfGrowthYrs.length>1){dcfGrowthYrs.pop();renderDcfGrowthRows();}}
+function renderDcfGrowthRows(){
+  const c=$('dcf-growth-rows');if(!c)return;c.innerHTML='';
+  const hd=document.createElement('div');
+  hd.style.cssText='display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;margin-bottom:4px;padding:0 7px';
+  hd.innerHTML='<span style="font-family:var(--mono);font-size:9px;color:#6e7681">ANO</span><span style="font-family:var(--mono);font-size:9px;color:#6e7681;text-align:center">GROWTH BASE (%)</span><span style="font-family:var(--mono);font-size:9px;color:#6e7681;text-align:center">FCF $M</span>';
+  c.appendChild(hd);
+  dcfGrowthYrs.forEach((y,i)=>{
+    const d=document.createElement('div');d.className='dcf-yr-row';d.id=`dcfy-${i}`;
+    d.innerHTML=`<label>Ano ${y.yr}</label>
+    <input type="number" value="${y.g}" step="0.5" placeholder="g%" onchange="dcfGrowthYrs[${i}].g=parseFloat(this.value)||0;updateDcfCalcDisplay()">
+    <input type="text" id="dcfy-calc-${i}" readonly style="background:#0d0d0d;color:#58a6ff;cursor:default" placeholder="—">`;
+    c.appendChild(d);
+  });
+  updateDcfCalcDisplay();
+}
+function updateDcfCalcDisplay(){
+  const fcf0=gv('i-fcf0');let cur=fcf0;
+  dcfGrowthYrs.forEach((y,i)=>{
+    cur=cur*(1+y.g/100);
+    const el=$(`dcfy-calc-${i}`);
+    if(el)el.value=cur>0?'$'+cur.toFixed(0)+'M':'—';
+  });
+}
+function getFcmFromGrowth(bgAdj=0,lgAdj=0){
+  const fcf0=gv('i-fcf0');
+  return dcfGrowthYrs.map((y,i)=>{
+    let cur=fcf0;
+    for(let j=0;j<=i;j++)cur*=(1+(dcfGrowthYrs[j].g+lgAdj-bgAdj)/100);
+    return Math.max(0,cur);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DCF CALC
+// ═══════════════════════════════════════════════════════════════
+function calcDCF(fcms,wacc,nd,gtv,tvM,xm){
+  const wD=wacc/100,gD=gtv/100;
+  let totalPV=0;const rows=[];
+  fcms.forEach((fcm,i)=>{
+    const pv=fcm/Math.pow(1+wD,i+1);
+    totalPV+=pv;
+    rows.push({yr:i+1,cf:fcm,growth:i===0?0:(fcm/fcms[i-1]-1)*100,pv,cumPV:totalPV});
+  });
+  const lastFCM=fcms[fcms.length-1]||0;const n=fcms.length;
+  let tv,pvTV;
+  if(tvM==='exit'){
+    tv=lastFCM*xm;pvTV=tv/Math.pow(1+wD,n);
+  }else{
+    if(wD<=gD)return{price:0,ev:0,pvTV:0,totalPV:0,tvPct:0,rows,lastFCM};
+    tv=lastFCM*(1+gD)/(wD-gD);
+    pvTV=tv/Math.pow(1+wD,n);
+  }
+  const evM=totalPV+pvTV;
+  const sh=gv('i-sh')||100;
+  const equity=evM-(nd*1e3);
+  const price=equity*1e6/(sh*1e6);
+  return{price,ev:evM/1e3,pvTV:pvTV/1e3,totalPV:totalPV/1e3,tvPct:pvTV/evM*100,rows,lastFCM};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INVERSE DCF — resolve CAGR implícito variando WACC × nAnos
+// ═══════════════════════════════════════════════════════════════
+function impliedCAGR(px,nd,wacc,nYrs,tvM,xm,gtv){
+  // Resolve: qual CAGR uniforme de FCF, dado WACC e nYrs, iguala o preço actual?
+  const sh=gv('i-sh')||100;
+  const fcf0=gv('i-fcf0')||1000;
+  const targetEVM=(px*sh*1e6/1e6)+nd*1e3; // EV implícito em $M
+  if(targetEVM<=0||fcf0<=0)return null;
+
+  let lo=-30,hi=100;
+  for(let iter=0;iter<100;iter++){
+    const mid=(lo+hi)/2;
+    const yrs=Array.from({length:nYrs},(_,j)=>{
+      let c=fcf0;for(let k=0;k<=j;k++)c*=(1+mid/100);return Math.max(0,c);
+    });
+    let totalPV=0;
+    yrs.forEach((f,i)=>totalPV+=f/Math.pow(1+wacc/100,i+1));
+    const lastF=yrs[yrs.length-1];
+    let pvTV;
+    if(tvM==='exit'){pvTV=(lastF*xm)/Math.pow(1+wacc/100,nYrs);}
+    else{
+      const g=gtv/100,w=wacc/100;
+      if(w<=g){pvTV=0;}
+      else{pvTV=(lastF*(1+g)/(w-g))/Math.pow(1+w,nYrs);}
+    }
+    const evCalc=(totalPV+pvTV);
+    if(evCalc<targetEVM)lo=mid;else hi=mid;
+    if(hi-lo<0.01)break;
+  }
+  return (lo+hi)/2;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GGM
+// ═══════════════════════════════════════════════════════════════
+function calcGGM(dpa,ke,g1,g2,gp){
+  const keD=ke/100;let pv=0,cf=dpa,t=0;
+  for(let i=0;i<5;i++){t++;cf*=(1+g1/100);pv+=cf/Math.pow(1+keD,t);}
+  for(let i=0;i<5;i++){t++;cf*=(1+g2/100);pv+=cf/Math.pow(1+keD,t);}
+  if(keD<=gp/100)return{price:0,pv:0,pvTV:0};
+  const tv=cf*(1+gp/100)/(keD-gp/100);
+  const pvTV=tv/Math.pow(1+keD,t);
+  return{price:pv+pvTV,pv,pvTV};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROJ YEAR INPUTS
+// ═══════════════════════════════════════════════════════════════
+let projYearInputs={simple:{base:[],bull:[],bear:[]},advanced:{base:[],bull:[],bear:[]}};
+
+function rebuildProjYears(fromLoad=false){
+  const nYr=Math.max(3,Math.min(10,gv('i-nyr')||5));
+  const yr0=gv('i-yr0')||2025;
+  ['base','bull','bear'].forEach(sc=>{
+    if(!fromLoad||projYearInputs.simple[sc].length!==nYr){
+      const old=projYearInputs.simple[sc]||[];
+      projYearInputs.simple[sc]=Array.from({length:nYr},(_,i)=>({
+        yr:yr0+i+1,
+        epsGrowth:old[i]?.epsGrowth??(sc==='bull'?14:sc==='bear'?5:10),
+        shDil:old[i]?.shDil??(sc==='bull'?-2.5:sc==='bear'?-1:-2),
+      }));
+    }
+    if(!fromLoad||projYearInputs.advanced[sc].length!==nYr){
+      const old=projYearInputs.advanced[sc]||[];
+      projYearInputs.advanced[sc]=Array.from({length:nYr},(_,i)=>({
+        yr:yr0+i+1,
+        revGrowth:old[i]?.revGrowth??(sc==='bull'?14:sc==='bear'?5:10),
+        cogsGrowth:old[i]?.cogsGrowth??(sc==='bull'?10:sc==='bear'?7:8),
+        opexGrowth:old[i]?.opexGrowth??(sc==='bull'?9:sc==='bear'?7:8),
+        daGrowth:old[i]?.daGrowth??3,
+        taxRate:old[i]?.taxRate??21,
+        shDil:old[i]?.shDil??(sc==='bull'?-2.5:sc==='bear'?-1:-2),
+      }));
+    }
+  });
+  renderAllProjInputRows();
+}
+function renderAllProjInputRows(){
+  renderSimpleProjRows('base');renderSimpleProjRows('bull');renderSimpleProjRows('bear');
+  renderAdvProjRows('base');renderAdvProjRows('bull');renderAdvProjRows('bear');
+}
+function renderSimpleProjRows(sc){
+  const id={'base':'sproj-base-rows','bull':'sproj-bull-rows','bear':'sproj-bear-rows'}[sc];
+  const el=$(id);if(!el)return;el.innerHTML='';
+  const rows=projYearInputs.simple[sc]||[];
+  rows.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='proj-yr-row';
+    d.innerHTML=`<div class="proj-yr-hd">ANO ${r.yr}</div>
+    <div class="proj-yr-grid">
+      <div class="pr"><label>EPS Growth (%)</label><input type="number" value="${r.epsGrowth}" step="0.5" onchange="projYearInputs.simple['${sc}'][${i}].epsGrowth=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>Share Dil./BB (%)</label><input type="number" value="${r.shDil}" step="0.5" onchange="projYearInputs.simple['${sc}'][${i}].shDil=parseFloat(this.value)||0"></div>
+    </div>`;
+    el.appendChild(d);
+  });
+}
+function renderAdvProjRows(sc){
+  const id={'base':'aproj-base-rows','bull':'aproj-bull-rows','bear':'aproj-bear-rows'}[sc];
+  const el=$(id);if(!el)return;el.innerHTML='';
+  const rows=projYearInputs.advanced[sc]||[];
+  rows.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='proj-yr-row';
+    d.innerHTML=`<div class="proj-yr-hd">ANO ${r.yr}</div>
+    <div class="proj-yr-grid">
+      <div class="pr"><label>Rev Growth (%)</label><input type="number" value="${r.revGrowth}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].revGrowth=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>COGS Growth (%)</label><input type="number" value="${r.cogsGrowth}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].cogsGrowth=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>OPEX Growth (%)</label><input type="number" value="${r.opexGrowth}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].opexGrowth=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>D&A Growth (%)</label><input type="number" value="${r.daGrowth}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].daGrowth=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>Tax Rate (%)</label><input type="number" value="${r.taxRate}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].taxRate=parseFloat(this.value)||0"></div>
+      <div class="pr"><label>Share Dil./BB (%)</label><input type="number" value="${r.shDil}" step="0.5" onchange="projYearInputs.advanced['${sc}'][${i}].shDil=parseFloat(this.value)||0"></div>
+    </div>`;
+    el.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD SIMPLE PROJ
+// ═══════════════════════════════════════════════════════════════
+function buildSimpleProj(sc){
+  const epsFld={'base':'is-beps0','bull':'is-leps0','bear':'is-deps0'}[sc];
+  const shFld={'base':'is-bsh0','bull':'is-lsh0','bear':'is-dsh0'}[sc];
+  const ploFld={'base':'is-bplo','bull':'is-lplo','bear':'is-dplo'}[sc];
+  const pmiFld={'base':'is-bpmi','bull':'is-lpmi','bear':'is-dpmi'}[sc];
+  const phiFld={'base':'is-bphi','bull':'is-lphi','bear':'is-dphi'}[sc];
+  const eps0=gv(epsFld),sh0=gv(shFld),plo=gv(ploFld),pmi=gv(pmiFld),phi=gv(phiFld);
+  const px=gv('i-ppx'),ct=gv('i-ct');
+  const yr0=gv('i-yr0')||2025;
+  const rows=[{yr:yr0,eps:eps0,sh:sh0,lo:eps0*plo,mi:eps0*pmi,hi:eps0*phi,cagr:null,maxPx:null,mktMid:eps0*pmi*sh0/1e3}];
+  let curEps=eps0,curSh=sh0;
+  (projYearInputs.simple[sc]||[]).forEach((r,i)=>{
+    curEps*=(1+r.epsGrowth/100);
+    curSh*=(1+r.shDil/100);
+    const yr=i+1;
+    const lo_=curEps*plo,mi_=curEps*pmi,hi_=curEps*phi;
+    const cagr=px>0&&mi_>0?Math.pow(mi_/px,1/yr)*100-100:null;
+    const maxPx=mi_>0&&ct>0?mi_/Math.pow(1+ct/100,yr):null;
+    rows.push({yr:r.yr,eps:curEps,sh:curSh,lo:lo_,mi:mi_,hi:hi_,cagr,maxPx,mktMid:mi_*curSh/1e3,epsGrowth:r.epsGrowth,shDil:r.shDil});
+  });
+  return rows;
+}
+
+function renderSimpleProjTable(elId,rows,col,sc){
+  const el=$(elId);if(!el)return;
+  const px=gv('i-ppx'),ct=gv('i-ct');
+  const cols=[`${rows[0].yr} (Actual)`,...rows.slice(1).map(r=>String(r.yr))];
+  el.innerHTML=`<thead><tr><th>MÉTRICA</th>${cols.map(c=>`<th class="mn">${c}</th>`).join('')}</tr></thead>
+  <tbody>
+  <tr class="hl"><td>EPS ($)</td>${rows.map(r=>`<td class="mn" style="color:${col};font-weight:700">$${r.eps.toFixed(2)}</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">EPS Growth</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--ink4)">${i===0?'—':(r.epsGrowth||0).toFixed(1)+'%'}</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Shares (M)</td>${rows.map(r=>`<td class="mn" style="color:var(--ink4)">${r.sh.toFixed(0)}</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Share Dil./BB</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--ink4)">${i===0?'—':(r.shDil||0).toFixed(1)+'%'}</td>`).join('')}</tr>
+  <tr><td style="color:var(--red);font-size:11px">Preço Low</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--red)">${i===0?'—':r.lo>0?'$'+r.lo.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr class="cagr"><td style="color:${col}">SHARE PRICE MID</td>${rows.map((r,i)=>`<td class="mn" style="color:${col};font-weight:700">${i===0?'—':r.mi>0?'$'+r.mi.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr><td style="color:var(--grn);font-size:11px">Preço High</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--grn)">${i===0?'—':r.hi>0?'$'+r.hi.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Market Cap Mid ($B)</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--ink4)">${i===0?'—':'$'+r.mktMid.toFixed(0)+'B'}</td>`).join('')}</tr>
+  <tr class="cagr"><td style="color:${col}">CAGR MID</td>${rows.map(r=>`<td class="mn" style="color:${col}">${r.cagr===null?'—':r.cagr.toFixed(1)+'%'}</td>`).join('')}</tr>
+  <tr class="tgt"><td>Preço máx. CAGR ${ct.toFixed(0)}%/ano</td>${rows.map(r=>`<td class="mn" style="color:var(--gold)">${r.maxPx===null?'—':'$'+r.maxPx.toFixed(0)}</td>`).join('')}</tr>
+  </tbody>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BUILD ADVANCED PROJ
+// ═══════════════════════════════════════════════════════════════
+function buildAdvancedProj(sc){
+  const rev0=gv('ia-rev0'),cogs0=gv('ia-cogs0'),opex0=gv('ia-opex0');
+  const da0=gv('ia-da0')/1e3,int0=gv('ia-int0')/1e3,tax0=gv('ia-tax0'),sh0=gv('ia-sh0');
+  const plo=gv({'base':'ia-bplo','bull':'ia-lplo','bear':'ia-dplo'}[sc]);
+  const pmi=gv({'base':'ia-bpmi','bull':'ia-lpmi','bear':'ia-dpmi'}[sc]);
+  const phi=gv({'base':'ia-bphi','bull':'ia-lphi','bear':'ia-dphi'}[sc]);
+  const px=gv('i-ppx'),ct=gv('i-ct');
+  const yr0=gv('i-yr0')||2025;
+  const gross0=rev0-cogs0,opInc0=gross0-opex0,ebt0=opInc0-da0-int0;
+  const ni0=ebt0*(1-tax0/100),eps0=sh0>0?ni0*1e9/(sh0*1e6):0;
+  const rows=[{yr:yr0,rev:rev0,cogs:cogs0,gross:gross0,grossM:rev0>0?gross0/rev0*100:0,opex:opex0,da:da0,opInc:opInc0,opM:rev0>0?opInc0/rev0*100:0,ebt:ebt0,ni:ni0,sh:sh0,eps:eps0,lo:eps0*plo,mi:eps0*pmi,hi:eps0*phi,cagr:null,maxPx:null,mktMid:eps0*pmi*sh0/1e3}];
+  let curRev=rev0,curCogs=cogs0,curOpex=opex0,curDa=da0,curSh=sh0;
+  (projYearInputs.advanced[sc]||[]).forEach((r,i)=>{
+    curRev*=(1+r.revGrowth/100);curCogs*=(1+r.cogsGrowth/100);curOpex*=(1+r.opexGrowth/100);curDa*=(1+r.daGrowth/100);curSh*=(1+r.shDil/100);
+    const gross=curRev-curCogs,opInc=gross-curOpex,ebt=opInc-curDa-int0,ni=ebt*(1-r.taxRate/100);
+    const eps=curSh>0?ni*1e9/(curSh*1e6):0;
+    const lo_=eps*plo,mi_=eps*pmi,hi_=eps*phi;
+    const yr=i+1,cagr=px>0&&mi_>0?Math.pow(mi_/px,1/yr)*100-100:null;
+    const maxPx=mi_>0&&ct>0?mi_/Math.pow(1+ct/100,yr):null;
+    rows.push({yr:r.yr,rev:curRev,cogs:curCogs,gross,grossM:curRev>0?gross/curRev*100:0,opex:curOpex,da:curDa,opInc,opM:curRev>0?opInc/curRev*100:0,ebt,ni,sh:curSh,eps,lo:lo_,mi:mi_,hi:hi_,cagr,maxPx,mktMid:mi_*curSh/1e3,revGrowth:r.revGrowth,cogsGrowth:r.cogsGrowth,opexGrowth:r.opexGrowth,taxRate:r.taxRate,shDil:r.shDil});
+  });
+  return rows;
+}
+
+function renderAdvProjTable(elId,rows,col,sc){
+  const el=$(elId);if(!el)return;
+  const px=gv('i-ppx'),ct=gv('i-ct');
+  const cols=[`${rows[0].yr} (Actual)`,...rows.slice(1).map(r=>String(r.yr))];
+  el.innerHTML=`<thead><tr><th>MÉTRICA</th>${cols.map(c=>`<th class="mn">${c}</th>`).join('')}</tr></thead>
+  <tbody>
+  <tr class="hl"><td>RECEITA ($B)</td>${rows.map(r=>`<td class="mn">$${r.rev.toFixed(2)}B</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Rev Growth</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--ink4)">${i===0?'—':(r.revGrowth||0).toFixed(1)+'%'}</td>`).join('')}</tr>
+  <tr><td>COGS ($B)</td>${rows.map(r=>`<td class="mn">$${r.cogs.toFixed(2)}B</td>`).join('')}</tr>
+  <tr class="hl2"><td>GROSS PROFIT ($B)</td>${rows.map(r=>`<td class="mn">$${r.gross.toFixed(2)}B</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Gross Margin</td>${rows.map(r=>`<td class="mn" style="color:var(--ink4)">${r.grossM.toFixed(1)}%</td>`).join('')}</tr>
+  <tr><td>OPEX ($B)</td>${rows.map(r=>`<td class="mn">$${r.opex.toFixed(2)}B</td>`).join('')}</tr>
+  <tr><td>D&A ($B)</td>${rows.map(r=>`<td class="mn">$${r.da.toFixed(2)}B</td>`).join('')}</tr>
+  <tr class="hl"><td>OPERATING INCOME ($B)</td>${rows.map(r=>`<td class="mn">$${r.opInc.toFixed(2)}B</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Op. Margin</td>${rows.map(r=>`<td class="mn" style="color:var(--ink4)">${r.opM.toFixed(1)}%</td>`).join('')}</tr>
+  <tr><td>NET INCOME ($B)</td>${rows.map(r=>`<td class="mn">$${r.ni.toFixed(2)}B</td>`).join('')}</tr>
+  <tr><td style="font-size:11px;color:var(--ink4)">Net Margin</td>${rows.map(r=>`<td class="mn" style="color:var(--ink4)">${r.rev>0?(r.ni/r.rev*100).toFixed(1)+'%':'—'}</td>`).join('')}</tr>
+  <tr><td>SHARES (M)</td>${rows.map(r=>`<td class="mn">${r.sh.toFixed(0)}M</td>`).join('')}</tr>
+  <tr class="eps"><td>EPS ($)</td>${rows.map(r=>`<td class="mn" style="color:${col};font-weight:700">$${r.eps.toFixed(2)}</td>`).join('')}</tr>
+  <tr><td style="color:var(--red);font-size:11px">Preço Low</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--red)">${i===0?'—':r.lo>0?'$'+r.lo.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr class="cagr"><td style="color:${col}">SHARE PRICE MID</td>${rows.map((r,i)=>`<td class="mn" style="color:${col};font-weight:700">${i===0?'—':r.mi>0?'$'+r.mi.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr><td style="color:var(--grn);font-size:11px">Preço High</td>${rows.map((r,i)=>`<td class="mn" style="color:var(--grn)">${i===0?'—':r.hi>0?'$'+r.hi.toFixed(0):'—'}</td>`).join('')}</tr>
+  <tr class="cagr"><td style="color:${col}">CAGR MID</td>${rows.map(r=>`<td class="mn" style="color:${col}">${r.cagr===null?'—':r.cagr.toFixed(1)+'%'}</td>`).join('')}</tr>
+  <tr class="tgt"><td>Preço máx. CAGR ${ct.toFixed(0)}%/ano</td>${rows.map(r=>`<td class="mn" style="color:var(--gold)">${r.maxPx===null?'—':'$'+r.maxPx.toFixed(0)}</td>`).join('')}</tr>
+  </tbody>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER PROJ SECTION
+// ═══════════════════════════════════════════════════════════════
+let activeSimpleTab='base',activeAdvTab='base';
+function renderProjSection(){
+  const projType=gs('i-projtype');
+  const showSimple=projType==='both'||projType==='simple';
+  const showAdv=projType==='both'||projType==='advanced';
+  $('proj-simple-section').style.display=showSimple?'block':'none';
+  $('proj-adv-section').style.display=showAdv?'block':'none';
+  const colors={base:'var(--acc)',bull:'var(--grn)',bear:'var(--red)'};
+  const labels={base:'Base Case',bull:'Bull Case',bear:'Bear Case'};
+  const boxClass={base:'base-box',bull:'bull-box',bear:'bear-box'};
+
+  function makeProjTxtBox(sc){
+    const txt=gs(`pt-${sc}`);
+    if(!txt)return '';
+    return `<div class="proj-txt-box ${boxClass[sc]}"><div class="proj-txt-lbl">${labels[sc]} — Premissas</div><div class="proj-txt-content">${txt.replace(/\n/g,'<br>')}</div></div>`;
+  }
+
+  if(showSimple){
+    const stabs=$('proj-simple-tabs');
+    stabs.innerHTML=Object.keys(labels).map(sc=>`<button class="sec-tab${activeSimpleTab===sc?' on':''}" onclick="activeSimpleTab='${sc}';renderProjSection()">${labels[sc]}</button>`).join('');
+    const sc=activeSimpleTab;
+    const rows=buildSimpleProj(sc);
+    const div=$('proj-simple-content');
+    div.innerHTML=makeProjTxtBox(sc)+`<div class="tw"><table class="ptbl" id="ptbl-simple-${sc}"></table></div>`;
+    renderSimpleProjTable(`ptbl-simple-${sc}`,rows,colors[sc],sc);
+  }
+  if(showAdv){
+    const atabs=$('proj-adv-tabs');
+    atabs.innerHTML=Object.keys(labels).map(sc=>`<button class="sec-tab${activeAdvTab===sc?' on':''}" onclick="activeAdvTab='${sc}';renderProjSection()">${labels[sc]}</button>`).join('');
+    const sc=activeAdvTab;
+    const rows=buildAdvancedProj(sc);
+    const div=$('proj-adv-content');
+    div.innerHTML=makeProjTxtBox(sc)+`<div class="tw"><table class="ptbl" id="ptbl-adv-${sc}"></table></div>`;
+    renderAdvProjTable(`ptbl-adv-${sc}`,rows,colors[sc],sc);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MONTE CARLO
+// ═══════════════════════════════════════════════════════════════
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function runMC(){
+  const px=gv('i-px'),wacc=gv('i-wacc'),nd=gv('i-nddcf');
+  const gtv=gv('i-gtv'),tvM=gs('i-tvm'),xm=gv('i-xm');
+  const N=10000;const results=[];
+  const baseFCMs=getFcmFromGrowth(0,0);
+  for(let i=0;i<N;i++){
+    const wS=Math.max(1,wacc+randn()*0.55);
+    const fcms=baseFCMs.map(f=>Math.max(0,f*(1+randn()*0.08)));
+    const gS=Math.max(-2,gtv+randn()*0.4);
+    try{const r=calcDCF(fcms,wS,nd,gS,tvM,xm);if(r.price>0&&r.price<px*10)results.push(r.price);}catch(e){}
+  }
+  results.sort((a,b)=>a-b);
+  const n=results.length;if(!n){$('mc-load').textContent='Sem resultados válidos.';return;}
+  const mean=results.reduce((a,b)=>a+b,0)/n;
+  const md=results[Math.floor(n*.5)],p10=results[Math.floor(n*.1)],p25=results[Math.floor(n*.25)];
+  const p75=results[Math.floor(n*.75)],p90=results[Math.floor(n*.9)];
+  const std=Math.sqrt(results.reduce((a,b)=>a+(b-mean)**2,0)/n);
+  const prob=px>0?results.filter(v=>v>px).length/n*100:50;
+  window._mc={mean,median:md,p10,p25,p75,p90,std,prob};
+  $('mc-load').style.display='none';
+  const ms=$('mc-stats');ms.style.display='grid';
+  ms.innerHTML=[['Médio',`$${mean.toFixed(1)}`],['Mediana P50',`$${md.toFixed(1)}`],['P10',`$${p10.toFixed(1)}`],['P25',`$${p25.toFixed(1)}`],['P75',`$${p75.toFixed(1)}`],['P90',`$${p90.toFixed(1)}`],['Desvio-padrão',`$${std.toFixed(1)}`],[px>0?`P(valor>$${px.toFixed(0)})`:'Prob. upside',`${prob.toFixed(1)}%`,true]]
+    .map(([l,v,hl])=>`<div class="ms"><div class="ms-l">${l}</div><div class="ms-v${hl?' hl':''}">${v}</div></div>`).join('');
+  const cvs=$('mc-cvs');cvs.style.display='block';
+  const leg=$('mc-leg');leg.style.display='flex';
+  leg.innerHTML=`<span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#1a3a5c;display:inline-block"></span>Distribuição</span><span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#c8401a;display:inline-block"></span>Preço</span><span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#2d6a4f;display:inline-block"></span>Mediana</span>`;
+  const dpr=window.devicePixelRatio||1;
+  cvs.width=cvs.offsetWidth*dpr;cvs.height=185*dpr;
+  const ctx=cvs.getContext('2d');ctx.scale(dpr,dpr);
+  const W=cvs.offsetWidth,H=185;
+  const bins=60,minV=Math.max(0,p10*.72),maxV=p90*1.32,bw=(maxV-minV)/bins;
+  const cnts=Array(bins).fill(0);
+  results.forEach(v=>{const bi=Math.floor((v-minV)/bw);if(bi>=0&&bi<bins)cnts[bi]++;});
+  const maxC=Math.max(...cnts);
+  const pL=40,pR=12,pT=12,pB=32;const cW=W-pL-pR,cH=H-pT-pB;
+  ctx.clearRect(0,0,W,H);
+  cnts.forEach((c,i)=>{
+    if(!c)return;
+    const x=pL+i*(cW/bins),bH=c/maxC*cH;
+    const cv=minV+(i+.5)*bw;
+    ctx.fillStyle=cv>px?'rgba(26,58,92,0.65)':'rgba(200,64,26,0.38)';
+    ctx.fillRect(x,pT+cH-bH,Math.max(cW/bins-1,1),bH);
+  });
+  if(px>0)[[px,'#c8401a'],[md,'#2d6a4f']].forEach(([v,col])=>{
+    const x=pL+(v-minV)/(maxV-minV)*cW;
+    if(x<pL||x>pL+cW)return;
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(x,pT);ctx.lineTo(x,pT+cH);ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle='#888';ctx.font=`9px 'DM Mono',monospace`;ctx.textAlign='center';
+  for(let i=0;i<=4;i++)ctx.fillText('$'+(minV+i*(maxV-minV)/4).toFixed(0),pL+i*cW/4,pT+cH+16);
+  renderFF();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FOOTBALL FIELD
+// ═══════════════════════════════════════════════════════════════
+function renderFF(){
+  const px=gv('i-px'),nd=gv('i-nddcf'),wacc=gv('i-wacc'),gtv=gv('i-gtv');
+  const tvM=gs('i-tvm'),xm=gv('i-xm');
+  const eps=gv('i-eps'),pe5=gv('i-pe5'),ev5=gv('i-ev5'),eb=gv('i-eb');
+  const pf5=gv('i-pf5'),fca=gv('i-fca'),cpt=gv('i-cpt'),cna=gv('i-cna');
+  const nd_=gv('i-nd');
+  const bwp=gv('i-bw'),bgDelta=gv('i-bg'),lwp=gv('i-lw'),lgDelta=gv('i-lg');
+  const btv=gv('i-btv'),ltv=gv('i-ltv'),bx=gv('i-bx'),lx=gv('i-lx');
+  const sh=gv('i-sh')||100;
+  const baseR=calcDCF(getFcmFromGrowth(0,0),wacc,nd,gtv,tvM,xm);
+  const bearR=calcDCF(getFcmFromGrowth(bgDelta,0),wacc+bwp,nd,btv||gtv-0.5,tvM,bx||xm*.8);
+  const bullR=calcDCF(getFcmFromGrowth(0,lgDelta),wacc-lwp,nd,ltv||gtv+0.5,tvM,lx||xm*1.25);
+  const evCur=(gv('i-mc')||0)+nd_;
+  const peImplLo=eps*pe5*.84,peImplHi=eps*pe5*1.16;
+  const evImplLo=eb>0?Math.max(0,(ev5*eb-nd_)*1e9/(sh*1e6)*.85):0;
+  const evImplHi=eb>0?(ev5*eb-nd_)*1e9/(sh*1e6)*1.15:0;
+  const pfcfLo=fca*pf5*.85,pfcfHi=fca*pf5*1.15;
+  const mc=window._mc;
+  const rows=[
+    {l:'DCF Bear',lo:Math.max(0,bearR.price*.96),hi:bearR.price*1.04,col:'rgba(200,64,26,0.6)'},
+    {l:'DCF Base',lo:baseR.price*.97,hi:baseR.price*1.03,col:'rgba(26,58,92,0.7)'},
+    {l:'DCF Bull',lo:bullR.price*.96,hi:bullR.price*1.04,col:'rgba(45,106,79,0.7)'},
+    ...(eps>0&&pe5>0?[{l:'P/E Histórico 5A',lo:peImplLo,hi:peImplHi,col:'rgba(184,134,11,0.6)'}]:[]),
+    ...(evImplLo>0?[{l:'EV/EBITDA Histórico 5A',lo:evImplLo,hi:evImplHi,col:'rgba(130,80,180,0.55)'}]:[]),
+    ...(fca>0&&pf5>0?[{l:'P/FCF Histórico 5A',lo:pfcfLo,hi:pfcfHi,col:'rgba(80,140,180,0.55)'}]:[]),
+    ...(mc?[{l:'Monte Carlo P25–P75',lo:mc.p25,hi:mc.p75,col:'rgba(100,120,140,0.4)'},{l:'Monte Carlo P10–P90',lo:mc.p10,hi:mc.p90,col:'rgba(100,120,140,0.2)'}]:[]),
+    ...(cpt>0?[{l:`Consenso (${cna.toFixed(0)} analistas)`,lo:cpt*.88,hi:cpt*1.12,col:'rgba(45,106,79,0.3)'}]:[]),
+  ].filter(r=>r.lo>0&&r.hi>r.lo);
+  if(px<=0||rows.filter(r=>r.hi>0).length===0){$('ff-wrap').innerHTML='<p style="color:var(--ink4);font-family:var(--mono);font-size:12px">Introduz o preço actual para ver o Football Field.</p>';return;}
+  const allV=[px,...rows.flatMap(r=>[r.lo,r.hi])].filter(v=>v>0);
+  const minV=Math.min(...allV)*.86,maxV=Math.max(...allV)*1.1,range=maxV-minV;
+  const ppct=(px-minV)/range*100;
+  const wrap=$('ff-wrap');wrap.innerHTML='';
+  rows.forEach(row=>{
+    const lo=Math.max(row.lo,minV),hi=Math.min(row.hi,maxV);
+    const lp=(lo-minV)/range*100,wp=(hi-lo)/range*100;
+    const d=document.createElement('div');d.className='ffr';
+    d.innerHTML=`<div class="ffl">${row.l}</div>
+    <div class="ffbw"><div class="ffb" style="left:${lp}%;width:${wp}%;background:${row.col}"><span class="ffbt">$${row.lo.toFixed(0)}–$${row.hi.toFixed(0)}</span></div>
+    <div class="ffpl" style="left:${ppct}%"><div class="ffpt">$${px.toFixed(0)}</div></div></div>
+    <div class="ffrng">$${row.lo.toFixed(0)}–$${row.hi.toFixed(0)}</div>`;
+    wrap.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAIN RENDER
+// ═══════════════════════════════════════════════════════════════
+function go(){
+  updateWaccDisplay();updateDcfCalcDisplay();
+  const t=gs('i-tkr').toUpperCase()||'TICKER';
+  const nm=gs('i-nm')||'—',ex=gs('i-ex')||'—',sec=gs('i-sec')||'—',dt=gs('i-dt'),an=gs('i-an');
+  const px=gv('i-px'),mc_=gv('i-mc'),hi=gv('i-hi'),lo_=gv('i-lo');
+  const nd=gv('i-nd'),sh=gv('i-sh');
+  const dy=gv('i-dy'),dpa=gv('i-dpa'),dyr=gv('i-dyr'),pout=gv('i-pout'),bby=gv('i-bby');
+  const cpt=gv('i-cpt'),cna=gv('i-cna');
+  const rv=gv('i-rv'),eb=gv('i-eb'),eit=gv('i-eit'),ni=gv('i-ni'),fc=gv('i-fc'),no_=gv('i-no');
+  const eps=gv('i-eps'),ef1=gv('i-ef1'),ef2=gv('i-ef2'),fca=gv('i-fca');
+  const gm=gv('i-gm'),em=gv('i-em'),eim=gv('i-eim'),nmm=gv('i-nmm'),fm=gv('i-fm'),fcc=gv('i-fcc');
+  const rg=gv('i-rg'),eg=gv('i-eg'),roi=gv('i-roi'),ci=gv('i-ci'),rr=gv('i-rr'),cx=gv('i-cx'),jur=gv('i-jur'),sbc=gv('i-sbc');
+  const pe5=gv('i-pe5'),ev5=gv('i-ev5'),eit5=gv('i-eit5'),pf5=gv('i-pf5'),en5=gv('i-en5'),ps5=gv('i-ps5'),fy5=gv('i-fy5'),peg5=gv('i-peg5');
+  const wacc=gv('i-wacc'),ndDCF=gv('i-nddcf'),gtv=gv('i-gtv');
+  const tvM=gs('i-tvm'),xm=gv('i-xm'),tax=gv('i-tax');
+  const bwp=gv('i-bw'),bgDelta=gv('i-bg'),lwp=gv('i-lw'),lgDelta=gv('i-lg');
+  const btv=gv('i-btv'),ltv=gv('i-ltv'),bx=gv('i-bx'),lx=gv('i-lx');
+  const useGGM=gs('i-ggmon')==='1';
+  const ev=mc_>0?mc_+nd:0;
+  const pe=eps>0&&px>0?px/eps:0,pfwdE1=ef1>0&&px>0?px/ef1:0,pfwdE2=ef2>0&&px>0?px/ef2:0;
+  const evEb=eb>0&&ev>0?ev/eb:0,evEit=eit>0&&ev>0?ev/eit:0,evNo=no_>0&&ev>0?ev/no_:0;
+  const pfcfSh=fca>0&&px>0?px/fca:0;
+  const fcfY=fc>0&&mc_>0?fc/mc_*100:0;
+  const ey=pe>0?100/pe:0,shY=dy+bby;
+  const peg=eg>0&&pfwdE1>0?pfwdE1/eg:0;
+  const cu=cpt>0&&px>0?(cpt/px-1)*100:0;
+  const vs52=hi>0&&px>0?(px/hi-1)*100:0;
+  const covInt=eit>0&&jur>0?eit*1e3/jur:0;
+  const ndEb=eb>0&&nd>0?nd/eb:0;
+  const r40=rg+fm;
+  const spread=roi>0&&wacc>0?roi-wacc:0;
+  const lucEcon=spread>0&&ci>0?spread/100*ci:0;
+  const{ke}=calcWacc();
+
+  // HEADER
+  document.title=`${t} — Valuation`;
+  $('h-logo').textContent=(an.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2))||'AF';
+  $('h-meta').textContent=`Análise Fundamental · ${ex}: ${t}`;
+  $('h-pill').textContent=dt||'—';
+  $('h-nm').textContent=nm;
+  $('h-hmeta').textContent=[ex+': '+t,px>0?'$'+px.toFixed(2):'',mc_>0?'MktCap $'+mc_.toFixed(1)+'B':'',ev>0?'EV $'+ev.toFixed(1)+'B':'',dt].filter(Boolean).join(' · ');
+  $('s01-sub').textContent=nm+' ('+ex+': '+t+')'+(px>0&&hi>0?' — o título transaciona '+Math.abs(vs52).toFixed(0)+'% '+(vs52<0?'abaixo':'acima')+' do máximo de 52 semanas.':'.');
+  $('s03-ttl').textContent=`${t} vs Peers — ${sec}`;
+  $('s03-sub').textContent=`Comparação de ${nm} com os principais concorrentes do sector ${sec}.`;
+
+  // HERO SNAP
+  $('h-snap').innerHTML=[
+    {l:'Preço',v:px>0?'$'+px.toFixed(2):'—',s:hi>0&&lo_>0?`52w: $${lo_.toFixed(0)}–$${hi.toFixed(0)}`:'52w: —'},
+    {l:'Market Cap',v:mc_>0?'$'+mc_.toFixed(1)+'B':'—',s:sh>0?sh.toFixed(0)+'M acções':'—'},
+    {l:'EV',v:ev>0?'$'+ev.toFixed(1)+'B':'—',s:nd!==0?'$'+Math.abs(nd).toFixed(1)+'B net '+(nd>=0?'debt':'cash'):'—'},
+    {l:'P/E Fwd',v:pfwdE1>0?pfwdE1.toFixed(1)+'×':'—',s:ef1>0?'EPS est. $'+ef1.toFixed(2):'—'},
+    {l:'EV/EBITDA',v:evEb>0?evEb.toFixed(1)+'×':'—',s:eb>0?'EBITDA $'+eb.toFixed(1)+'B':'—'},
+    {l:'FCF Yield',v:fcfY>0?fcfY.toFixed(2)+'%':'—',s:fc>0?'FCF $'+fc.toFixed(1)+'B':'—'},
+  ].map(i=>`<div class="hs-item"><div class="hs-l">${i.l}</div><div class="hs-v">${i.v}</div><div class="hs-s">${i.s}</div></div>`).join('');
+
+  // 01 CARDS
+  $('snap-cards').innerHTML=[
+    {l:'Preço actual',v:px>0?'$'+px.toFixed(2):'—',s:hi>0?`52w: $${lo_.toFixed(2)}–$${hi.toFixed(2)}`:'52w: —'},
+    {l:'Market Cap',v:mc_>0?'$'+mc_.toFixed(1)+'B':'—',s:sh>0?sh.toFixed(0)+'M acções':'—'},
+    {l:'EV',v:ev>0?'$'+ev.toFixed(1)+'B':'—',s:nd!==0?'$'+Math.abs(nd).toFixed(1)+'B net '+(nd>=0?'debt':'cash'):'—'},
+    {l:'FCF Yield',v:fcfY>0?fcfY.toFixed(2)+'%':'—',s:fc>0?'FCF $'+fc.toFixed(1)+'B':'—',b:fcfY>4?'bp2':fcfY>0?'bnu2':'',bt:fcfY>4?'Atractivo':fcfY>0?'Neutro':''},
+    {l:'Dividend Yield',v:dy>0?dy.toFixed(2)+'%':'—',s:dyr>0?dyr+' anos consecutivos':'—'},
+    {l:'Buyback Yield',v:bby>0?bby.toFixed(2)+'%':'—',s:'Recompra de acções'},
+    {l:'Shareholder Yield',v:shY>0?shY.toFixed(2)+'%':'—',s:'Div. + Buyback',b:shY>5?'bp2':shY>2?'bnu2':'',bt:shY>5?'Elevado':shY>2?'Moderado':''},
+    {l:'Earnings Yield',v:ey>0?ey.toFixed(2)+'%':'—',s:'Inverso P/E TTM'},
+    {l:'ROIC',v:roi>0?roi.toFixed(1)+'%':'—',s:wacc>0&&spread!==0?'WACC '+wacc+'% · Spread '+spread.toFixed(1)+'pp':'—',b:spread>5?'bp2':spread<0?'bn2':spread>0?'bnu2':'',bt:spread>5?'Cria valor':spread<0?'Destrói valor':'Neutro'},
+    {l:'Regra dos 40',v:r40>0?r40.toFixed(0):'—',s:'Rev Growth + FCF Margin',b:r40>40?'bp2':r40>25?'bnu2':r40>0?'bn2':'',bt:r40>40?'Excelente':r40>25?'Aceitável':r40>0?'Fraco':''},
+    {l:'Cobertura Juros',v:covInt>0?covInt.toFixed(1)+'×':'—',s:'EBIT / Juro líquido',b:covInt>10?'bp2':covInt>3?'bnu2':covInt>0?'bn2':'',bt:covInt>10?'Sólido':covInt>3?'OK':covInt>0?'Atenção':''},
+    {l:'Net Debt / EBITDA',v:ndEb>0?ndEb.toFixed(1)+'×':nd<0?'Net Cash':'—',s:'Alavancagem',b:ndEb<2||nd<0?'bp2':ndEb>4?'bn2':'bnu2',bt:ndEb<2||nd<0?'Conservador':ndEb>4?'Alavancado':'Moderado'},
+    {l:'Consenso',v:cpt>0?'$'+cpt.toFixed(0):'—',s:cna>0?cna.toFixed(0)+' analistas · '+gs('i-crt')+(cu!==0?' · '+(cu>0?'+':'')+cu.toFixed(0)+'%':''):'—',b:cu>15?'bp2':cu<0?'bn2':cu>0?'bnu2':'',bt:cu>0?'+'+cu.toFixed(0)+'%':cu<0?cu.toFixed(0)+'%':''},
+    {l:'Rec. Recorrente',v:rr>0?rr.toFixed(0)+'%':'—',s:'% subscrição/contrato',b:rr>70?'bp2':rr<40&&rr>0?'bn2':rr>0?'bnu2':'',bt:rr>70?'Alta visibilidade':rr>40?'Moderada':'Cíclica'},
+  ].map(c=>`<div class="card"><div class="c-l">${c.l}</div><div class="c-v">${c.v}</div><div class="c-s">${c.s||'—'}</div>${c.b?`<span class="cbdg ${c.b}">${c.bt}</span>`:''}</div>`).join('');
+
+  // 02 MÚLTIPLOS
+  const leit=(a,h,inv=false)=>{if(!a||!h)return['—','neu'];const d=(a-h)/Math.abs(h);return inv?(d<-.05?['Acima média','pos']:d>.05?['Abaixo média','neg']:['Em linha','neu']):(d<-.05?['Desconto','pos']:d>.05?['Prémio','neg']:['Em linha','neu']);};
+  const implPrice=(mult,evFlag,val)=>{
+    if(!mult||!val||mult<=0||val<=0)return null;
+    if(evFlag)return Math.max(0,(mult*val-nd)*1e9/(sh*1e6));
+    return val*mult;
+  };
+  const multRows=[
+    {l:`P/E TTM — EPS $${eps>0?eps.toFixed(2):'—'}`,a:pe,h:pe5,u:'×',impl:implPrice(pe5,false,eps)},
+    ...(ef1>0?[{l:`P/E Fwd Y+1 — EPS $${ef1.toFixed(2)}`,a:pfwdE1,h:pe5,u:'×',impl:ef1*pe5}]:[]),
+    ...(ef2>0?[{l:`P/E Fwd Y+2 — EPS $${ef2.toFixed(2)}`,a:pfwdE2,h:pe5,u:'×',impl:ef2*pe5}]:[]),
+    ...(evEb>0?[{l:`EV/EBITDA — EBITDA $${eb.toFixed(2)}B`,a:evEb,h:ev5,u:'×',impl:implPrice(ev5,true,eb)}]:[]),
+    ...(evEit>0?[{l:`EV/EBIT — EBIT $${eit.toFixed(2)}B`,a:evEit,h:eit5,u:'×',impl:implPrice(eit5,true,eit)}]:[]),
+    ...(evNo>0?[{l:`EV/NOPAT — NOPAT $${no_.toFixed(2)}B`,a:evNo,h:en5,u:'×',impl:implPrice(en5,true,no_)}]:[]),
+    ...(pfcfSh>0?[{l:`P/FCF — FCF/acção $${fca.toFixed(2)}`,a:pfcfSh,h:pf5,u:'×',impl:fca*pf5}]:[]),
+    ...(peg>0?[{l:`PEG Fwd — P/E ${pfwdE1.toFixed(1)}× / cresc. ${eg.toFixed(1)}%`,a:peg,h:peg5,u:'×',impl:null}]:[]),
+    ...(dy>0?[{l:`Div. Yield`,a:dy,h:gv('i-dy5'),u:'%',impl:gv('i-dy5')>0&&dpa>0?dpa/gv('i-dy5')*100:null,inv:true}]:[]),
+    ...(fcfY>0?[{l:`FCF Yield`,a:fcfY,h:fy5,u:'%',impl:fy5>0&&fc>0?fc/fy5*100*1e9/(sh*1e6):null,inv:true}]:[]),
+    ...(mc_>0&&rv>0?[{l:`P/Vendas`,a:mc_/rv,h:ps5,u:'×',impl:ps5*rv}]:[]),
+  ].filter(r=>r.a>0&&r.h>0);
+  const implPrices=multRows.filter(r=>r.impl&&r.impl>0&&px>0&&r.impl<px*6).map(r=>r.impl);
+  const avgI=implPrices.length?implPrices.reduce((a,b)=>a+b,0)/implPrices.length:0;
+  $('mult-tbl').innerHTML=`<thead><tr><th>Métrica</th><th>Actual</th><th>Média 5A</th><th>Preço Implícito</th><th>Leitura</th></tr></thead><tbody>${
+    multRows.map(r=>{
+      const aFmt=r.u==='%'?r.a.toFixed(2)+'%':r.a.toFixed(1)+'×';
+      const hFmt=r.u==='%'?'~'+r.h.toFixed(1)+'%':'~'+r.h.toFixed(0)+'×';
+      const[lt,cls]=leit(r.a,r.h,r.inv);
+      const iF=r.impl&&r.impl>0&&px>0&&r.impl<px*6?`<span class="mult-impl">$${r.impl.toFixed(0)}</span>`:'—';
+      return`<tr><td>${r.l}</td><td class="mn">${aFmt}</td><td class="mn" style="color:var(--ink4)">${hFmt}</td><td>${iF}</td><td class="${cls}">${lt}</td></tr>`;
+    }).join('')
+  }</tbody>`;
+  $('mult-sum').innerHTML=avgI>0?`<span style="color:var(--ink4);font-size:10px;letter-spacing:1.5px;text-transform:uppercase">Preço implícito médio:</span> <span style="color:var(--acc);font-size:15px;font-weight:600">$${avgI.toFixed(0)}</span>${px>0?` <span style="color:var(--ink4);font-size:11px;margin-left:8px">${avgI>px?'+':''}${((avgI/px-1)*100).toFixed(1)}% vs preço actual</span>`:''}`:'Introduz os múltiplos históricos para ver o preço implícito médio.';
+
+  // 03 PEERS
+  const mainPeer={t,n:`${nm} ★`,pf:pfwdE1>0?pfwdE1.toFixed(1)+'×':'—',ev:evEb>0?evEb.toFixed(1)+'×':'—',ps:mc_>0&&rv>0?(mc_/rv).toFixed(1)+'×':'—',ro:roi>0?roi.toFixed(1)+'%':'—',nm:nmm>0?nmm.toFixed(1)+'%':'—',rg:rg!==0?rg.toFixed(1)+'%':'—',r40:r40>0?r40.toFixed(0):'—',rt:gs('i-crt'),main:true};
+  const numPE=peers.map(p=>parseFloat(p.pf)).filter(v=>!isNaN(v)&&v>0);
+  const medPE=numPE.length?numPE.sort((a,b)=>a-b)[Math.floor(numPE.length/2)]:null;
+  const medRow={t:'—',n:'Mediana Sector',pf:medPE?medPE.toFixed(1)+'×':'—',ev:'—',ps:'—',ro:'—',nm:'—',rg:'—',r40:'—',rt:'—'};
+  $('peers-tbl').innerHTML=`<thead><tr><th>Empresa</th><th>P/E Fwd</th><th>EV/EBITDA</th><th>P/Vendas</th><th>ROIC</th><th>Net Margin</th><th>Rev Growth</th><th>Regra 40</th><th>Rating</th></tr></thead><tbody>${
+    [mainPeer,...peers,medRow].map(p=>`<tr class="${p.main?'rhi':''}"><td><strong class="mn">${p.t}</strong> · ${p.n||''}</td><td class="mn">${p.pf}</td><td class="mn">${p.ev}</td><td class="mn">${p.ps}</td><td class="mn">${p.ro}</td><td class="mn">${p.nm||'—'}</td><td class="mn">${p.rg||'—'}</td><td class="mn">${p.r40}</td><td class="mn">${p.rt}</td></tr>`).join('')
+  }</tbody>`;
+
+  // 04 DCF
+  const baseFCMs=getFcmFromGrowth(0,0);
+  const bearFCMs=getFcmFromGrowth(bgDelta,0);
+  const bullFCMs=getFcmFromGrowth(0,lgDelta);
+  const baseR=calcDCF(baseFCMs,wacc,ndDCF,gtv,tvM,xm);
+  const bearR=calcDCF(bearFCMs,wacc+bwp,ndDCF,btv||gtv-0.5,tvM,bx||xm*.8);
+  const bullR=calcDCF(bullFCMs,wacc-lwp,ndDCF,ltv||gtv+0.5,tvM,lx||xm*1.25);
+  const fd2=p=>{if(!p||p<=0||!px)return'—';const d=(p/px-1)*100;return`<span style="color:${d>0?'var(--grn)':'var(--red)'}">${d>0?'+':''}${d.toFixed(1)}% vs $${px.toFixed(0)}</span>`;};
+
+  const rf=gv('i-rf'),beta=gv('i-beta'),erp=gv('i-erp'),scp=gv('i-scp'),kd=gv('i-kd'),weP=gv('i-we'),wdP=gv('i-wd');
+  $('dcf-wacc-box').innerHTML=[
+    ['Rf',rf>0?rf.toFixed(2)+'%':'—'],['Beta',beta>0?beta.toFixed(2):'—'],['ERP',erp>0?erp.toFixed(2)+'%':'—'],
+    ['Size/Country',scp>0?scp.toFixed(2)+'%':'0%'],['Ke (CAPM)',ke>0?ke.toFixed(2)+'%':'—'],
+    ['Kd',kd>0?kd.toFixed(2)+'%':'—'],['Tax rate',tax>0?tax.toFixed(1)+'%':'—'],
+    ['Peso Equity',weP>0?weP.toFixed(0)+'%':'—'],['Peso Dívida',wdP>0?wdP.toFixed(0)+'%':'—'],
+    ['WACC usado',wacc>0?wacc.toFixed(2)+'%':'—'],
+  ].map(([l,v])=>`<div><div style="font-family:var(--mono);font-size:10px;color:var(--ink4);margin-bottom:3px">${l}</div><div style="font-family:var(--mono);font-size:13px;color:var(--acc);font-weight:600">${v}</div></div>`).join('');
+
+  $('dcf-scs').innerHTML=`
+  <div class="sc bear"><div class="sc-l">▼ BEAR</div><div class="sc-p">${bearR.price>0?'$'+bearR.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(bearR.price)}</div><div class="sc-pr">WACC ${(wacc+bwp).toFixed(2)}%<br>FCF –${bgDelta.toFixed(0)}pp<br>${tvM==='exit'?`Exit ${(bx||xm*.8).toFixed(0)}×`:`g=${(btv||gtv-.5).toFixed(2)}%`}<br>TV: ${bearR.tvPct.toFixed(0)}% do EV</div></div>
+  <div class="sc base"><div class="sc-l">● BASE</div><div class="sc-p">${baseR.price>0?'$'+baseR.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(baseR.price)}</div><div class="sc-pr">WACC ${wacc.toFixed(2)}%<br>${tvM==='exit'?`Exit ${xm.toFixed(0)}×`:`g=${gtv.toFixed(2)}%`}<br>TV: ${baseR.tvPct.toFixed(0)}% do EV</div></div>
+  <div class="sc bull"><div class="sc-l">▲ BULL</div><div class="sc-p">${bullR.price>0?'$'+bullR.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(bullR.price)}</div><div class="sc-pr">WACC ${(wacc-lwp).toFixed(2)}%<br>FCF +${lgDelta.toFixed(0)}pp<br>${tvM==='exit'?`Exit ${(lx||xm*1.25).toFixed(0)}×`:`g=${(ltv||gtv+.5).toFixed(2)}%`}<br>TV: ${bullR.tvPct.toFixed(0)}% do EV</div></div>`;
+
+  if(baseFCMs.length>0){
+    $('dcf-yr').innerHTML=`<thead><tr><th>Ano</th><th>FCF ($M)</th><th>Growth</th><th>Fator Desc.</th><th>PV ($M)</th><th>PV Acum.</th></tr></thead><tbody>${
+      baseR.rows.map((r,i)=>`<tr><td class="mn">Ano ${r.yr}</td><td class="mn">$${r.cf.toFixed(0)}M</td><td class="mn" style="color:var(--ink4)">${dcfGrowthYrs[i]?.g.toFixed(1)||'—'}%</td><td class="mn">${(1/Math.pow(1+wacc/100,i+1)).toFixed(4)}</td><td class="mn">$${r.pv.toFixed(0)}M</td><td class="mn">$${r.cumPV.toFixed(0)}M</td></tr>`).join('')
+    }
+    <tr class="rbold rbold2"><td colspan="4">Valor Terminal (${tvM==='exit'?`Exit ${xm}×`:`g=${gtv}%`})</td><td class="mn">$${(baseR.pvTV*1e3).toFixed(0)}M</td><td class="mn">${baseR.tvPct.toFixed(0)}% EV</td></tr>
+    <tr style="background:rgba(26,58,92,.07)"><td colspan="4"><strong>EV → Equity → Preço/Acção</strong></td><td class="mn" colspan="2"><strong>$${baseR.ev.toFixed(2)}B → ${baseR.price>0?'$'+baseR.price.toFixed(1)+'/acção':'N/D'}</strong></td></tr>
+    </tbody>`;
+  }
+
+  // SENSIBILIDADE WACC × g
+  const waccs=[wacc-1,wacc-.5,wacc,wacc+.5,wacc+1];
+  const tvVals=tvM==='gordon'?[1.5,2.0,gtv,3.0,3.5]:[xm-6,xm-3,xm,xm+3,xm+6];
+  const sensP=waccs.map(w=>tvVals.map(tv=>{try{return calcDCF(baseFCMs,w,ndDCF,tv,tvM,tv).price;}catch{return 0;}}));
+  const allSP=sensP.flat().filter(p=>p>0);
+  if(allSP.length>0){
+    const mnP=Math.min(...allSP),mxP=Math.max(...allSP);
+    const hc=v=>{if(!v||!px)return'h2';const r=(v-mnP)/(mxP-mnP);return r<.2?'h0':r<.4?'h1':r<.6?'h2':r<.8?'h3':'h4';};
+    const tvLabel=tvM==='gordon'?'g %':'Exit ×';
+    $('sens-tbl').innerHTML=`<tr><td class="cn">WACC↓ / ${tvLabel}→</td>${tvVals.map((v,i)=>`<th class="ch">${tvM==='gordon'?v.toFixed(1)+'%':v.toFixed(0)+'×'}${i===2?' ★':''}</th>`).join('')}</tr>${
+      waccs.map((w,wi)=>`<tr><td class="rh">${w.toFixed(2)}%${wi===2?' ★':''}</td>${sensP[wi].map(p=>`<td class="${hc(p)}">${p>0?'$'+p.toFixed(0):'—'}</td>`).join('')}</tr>`).join('')
+    }`;
+  }
+
+  // ── 04b INVERSE DCF ─────────────────────────────────────────
+  // Eixos: WACC (linhas) × nAnos de projecção (colunas)
+  const invWaccs=[wacc-1.5,wacc-0.75,wacc,wacc+0.75,wacc+1.5];
+  const invYears=[3,4,dcfGrowthYrs.length,7,10].filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>a-b);
+  const invData=invWaccs.map(w=>invYears.map(n=>impliedCAGR(px,ndDCF,w,n,tvM,xm,gtv)));
+
+  // Box de resultados para cenário base
+  const baseImplied=impliedCAGR(px,ndDCF,wacc,dcfGrowthYrs.length,tvM,xm,gtv);
+  const implColor=baseImplied>15?'red':baseImplied>8?'amber':'grn';
+  const implLabel=baseImplied>15?'Crescimento muito agressivo':baseImplied>8?'Exigente mas alcançável':'Conservador — margem de segurança';
+  $('inv-result-box').innerHTML=[
+    {l:'CAGR implícito (base)',v:baseImplied!==null?baseImplied.toFixed(1)+'%':'—',cls:implColor},
+    {l:'WACC base',v:wacc>0?wacc.toFixed(2)+'%':'—',cls:''},
+    {l:'Anos projecção',v:dcfGrowthYrs.length+'a',cls:''},
+    {l:'Leitura',v:baseImplied!==null?implLabel:'—',cls:implColor},
+  ].map(i=>`<div class="irb-item"><div class="irb-l">${i.l}</div><div class="irb-v ${i.cls}">${i.v}</div></div>`).join('');
+
+  const hcInv=v=>{if(v==null)return'h2';if(v>15)return'h0';if(v>8)return'h1';if(v>3)return'h3';return'h4';};
+  const baseNIdx=invYears.indexOf(dcfGrowthYrs.length);
+  const baseWIdx=invWaccs.findIndex(w=>Math.abs(w-wacc)<0.01);
+  $('inv-tbl').innerHTML=`<tr><td class="cn">WACC↓ / nAnos→</td>${invYears.map((n,i)=>`<th class="ch">${n} anos${i===baseNIdx?' ★':''}</th>`).join('')}</tr>${
+    invWaccs.map((w,wi)=>`<tr><td class="rh">${w.toFixed(2)}%${wi===baseWIdx?' ★':''}</td>${invData[wi].map((v,vi)=>`<td class="${hcInv(v)}${wi===baseWIdx&&vi===baseNIdx?' ★':''}">${v!==null?v.toFixed(1)+'%':'—'}</td>`).join('')}</tr>`).join('')
+  }`;
+
+  // 04c QUALIDADE
+  $('qual-tbl').innerHTML=`<thead><tr><th>Métrica</th><th>Valor</th><th>Contexto</th></tr></thead><tbody>
+  <tr><td>NOPAT ($B)</td><td class="mn">${no_>0?'$'+no_.toFixed(2)+'B':'—'}</td><td class="sub-note">Lucro operacional após impostos</td></tr>
+  <tr><td>Capital Investido ($B)</td><td class="mn">${ci>0?'$'+ci.toFixed(1)+'B':'—'}</td><td class="sub-note">Base para cálculo do ROIC</td></tr>
+  <tr><td>ROIC</td><td class="mn ${spread>5?'pos':spread<0?'neg':'neu'}">${roi>0?roi.toFixed(1)+'%':'—'}</td><td class="sub-note">${wacc>0?'WACC '+wacc.toFixed(1)+'% · Spread '+spread.toFixed(1)+'pp':'Introduz o WACC'}</td></tr>
+  <tr><td>Spread ROIC − WACC</td><td class="mn ${spread>5?'pos':spread<0?'neg':'neu'}">${spread!==0?(spread>0?'+':'')+spread.toFixed(1)+'pp':'—'}</td><td class="sub-note">${spread>5?'Criação de valor acelerada':spread>0?'Moderada':spread<0?'Destruição de valor':'—'}</td></tr>
+  <tr><td>Lucro Económico ($B)</td><td class="mn ${lucEcon>0?'pos':'neg'}">${lucEcon!==0?(lucEcon>0?'+':'')+'$'+lucEcon.toFixed(2)+'B':'—'}</td><td class="sub-note">(ROIC − WACC) × Capital Investido</td></tr>
+  <tr><td>FCF Conversion</td><td class="mn ${fcc>90?'pos':fcc<75&&fcc>0?'neg':'neu'}">${fcc>0?fcc.toFixed(0)+'%':'—'}</td><td class="sub-note">&gt;90% excelente</td></tr>
+  <tr><td>Regra dos 40</td><td class="mn ${r40>40?'pos':r40>25?'neu':r40>0?'neg':'neu'}">${r40>0?r40.toFixed(0):'—'}</td><td class="sub-note">${rg>0||fm>0?'Rev Growth '+rg.toFixed(1)+'% + FCF Margin '+fm.toFixed(1)+'%':'—'}</td></tr>
+  <tr><td>Margem EBITDA</td><td class="mn">${em>0?em.toFixed(1)+'%':'—'}</td><td class="sub-note">EBITDA / Receita</td></tr>
+  <tr><td>Cobertura de Juros</td><td class="mn ${covInt>10?'pos':covInt>3?'neu':covInt>0?'neg':'neu'}">${covInt>0?covInt.toFixed(1)+'×':'—'}</td><td class="sub-note">EBIT / Juro · &gt;10× sólido</td></tr>
+  <tr><td>Net Debt / EBITDA</td><td class="mn ${ndEb<2?'pos':ndEb>4?'neg':'neu'}">${nd<0?'Net Cash':ndEb>0?ndEb.toFixed(1)+'×':'—'}</td><td class="sub-note">&lt;2× conservador</td></tr>
+  <tr><td>SBC ($M)</td><td class="mn">${sbc>0?sbc.toFixed(0)+'M':'—'}</td><td class="sub-note">Stock-Based Compensation</td></tr>
+  <tr><td>CapEx / Receita</td><td class="mn">${rv>0&&cx>0?(cx/rv*100).toFixed(1)+'%':'—'}</td><td class="sub-note">${cx>0?'CapEx $'+cx.toFixed(1)+'B':'—'}</td></tr>
+  </tbody>`;
+
+  // GGM
+  const ggmEl=$('s04d'),navGgm=$('nav-ggm');
+  if(useGGM){
+    ggmEl.style.display='block';navGgm.style.display='block';
+    const gdpa=gv('i-gdpa'),gke=gv('i-gke'),gg1=gv('i-gg1'),gg2=gv('i-gg2'),ggp=gv('i-ggp');
+    const gB=calcGGM(gdpa,gke,gg1,gg2,ggp);
+    const gBear=calcGGM(gdpa,gke+1,Math.max(0,gg1-1.5),Math.max(0,gg2-1.5),Math.max(0,ggp-1));
+    const gBull=calcGGM(gdpa,Math.max(1,gke-.5),gg1+1.5,gg2+1.5,ggp+1);
+    $('ggm-content').innerHTML=`
+    <div class="scs">
+      <div class="sc bear"><div class="sc-l">▼ BEAR</div><div class="sc-p">${gBear.price>0?'$'+gBear.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(gBear.price)}</div><div class="sc-pr">Ke ${(gke+1).toFixed(1)}% · g1 ${(gg1-1.5).toFixed(1)}%<br>g2 ${(gg2-1.5).toFixed(1)}% · g perp ${(ggp-1).toFixed(1)}%</div></div>
+      <div class="sc base"><div class="sc-l">● BASE</div><div class="sc-p">${gB.price>0?'$'+gB.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(gB.price)}</div><div class="sc-pr">Ke ${gke.toFixed(1)}% · g1 ${gg1.toFixed(1)}%<br>g2 ${gg2.toFixed(1)}% · g perp ${ggp.toFixed(1)}%</div></div>
+      <div class="sc bull"><div class="sc-l">▲ BULL</div><div class="sc-p">${gBull.price>0?'$'+gBull.price.toFixed(0):'N/D'}</div><div class="sc-d">${fd2(gBull.price)}</div><div class="sc-pr">Ke ${(gke-.5).toFixed(1)}% · g1 ${(gg1+1.5).toFixed(1)}%<br>g2 ${(gg2+1.5).toFixed(1)}% · g perp ${(ggp+1).toFixed(1)}%</div></div>
+    </div>
+    <div class="ggm-box"><h4>Sensibilidade Ke × g perpétua</h4>
+    <div class="tw"><table class="stbl" id="ggm-s"></table></div></div>`;
+    const gKes=[gke-1,gke-.5,gke,gke+.5,gke+1];
+    const gGps=[ggp-1,ggp-.5,ggp,ggp+.5,ggp+1];
+    const gSP=gKes.map(k=>gGps.map(g=>k>g/100?calcGGM(gdpa,k,gg1,gg2,g).price:0));
+    const allGP=gSP.flat().filter(p=>p>0);
+    if(allGP.length>0){
+      const mgP=Math.min(...allGP),mxGP=Math.max(...allGP);
+      const hcG=v=>{const r=(v-mgP)/(mxGP-mgP);return r<.2?'h0':r<.4?'h1':r<.6?'h2':r<.8?'h3':'h4';};
+      $('ggm-s').innerHTML=`<tr><td class="cn">Ke↓ / g→</td>${gGps.map((g,i)=>`<th class="ch">${g.toFixed(1)}%${i===2?' ★':''}</th>`).join('')}</tr>${
+        gKes.map((k,ki)=>`<tr><td class="rh">${k.toFixed(1)}%${ki===2?' ★':''}</td>${gSP[ki].map(p=>`<td class="${hcG(p)}">${p>0?'$'+p.toFixed(0):'—'}</td>`).join('')}</tr>`).join('')
+      }`;
+    }
+  }else{ggmEl.style.display='none';navGgm.style.display='none';}
+
+  // PROJECTIONS
+  renderProjSection();
+
+  // MC
+  $('mc-load').style.display='block';$('mc-stats').style.display='none';$('mc-cvs').style.display='none';
+  if(baseFCMs.length>0&&wacc>0){setTimeout(()=>runMC(),80);}
+  else{$('mc-load').textContent='Preenche o DCF (FCF base + WACC) para correr a simulação.';}
+
+  // VERDICT
+  const vf=gs('i-vf'),ms2=gs('i-ms'),rec=gs('i-rec'),conv=gs('i-conv'),vtxt=gs('i-vtxt');
+  const bDelta=baseR.price>0&&px>0?(baseR.price/px-1)*100:0;
+  $('verd-box').innerHTML=`<p class="verd-txt">${vtxt||'Escreve a tua tese de investimento no editor (aba Texto).'}</p>
+  <div class="verd-g">
+    <div><div class="vi-l">Valor justo central</div><div class="vi-v">${vf||'—'}</div></div>
+    <div><div class="vi-l">Preço actual</div><div class="vi-v">${px>0?'$'+px.toFixed(2):'—'}</div></div>
+    <div><div class="vi-l">DCF Base</div><div class="vi-v ${bDelta>0?'vp':'vn'}">${baseR.price>0?'$'+baseR.price.toFixed(0):'N/D'}</div></div>
+    <div><div class="vi-l">Múlt. Impl. Médio</div><div class="vi-v ${avgI>0&&px>0&&avgI>px?'vp':'vn'}">${avgI>0?'$'+avgI.toFixed(0):'—'}</div></div>
+    <div><div class="vi-l">Margem de segurança</div><div class="vi-v">${ms2||'—'}</div></div>
+    <div><div class="vi-l">Recomendação</div><div class="vi-v ${bDelta>10?'vp':bDelta<-10?'vn':''}">${rec||'—'}</div></div>
+    <div><div class="vi-l">Convicção</div><div class="vi-v">${conv||'—'}</div></div>
+  </div>`;
+
+  [['c-sn','cmt-sn'],['c-mu','cmt-mu'],['c-pe','cmt-pe'],['c-dc','cmt-dc'],['c-gg','cmt-gg'],['c-mc','cmt-mc']].forEach(([s,t2])=>{
+    const txt=gs(s),el=$(t2);if(!el)return;
+    el.style.display=txt?'block':'none';
+    el.innerHTML=txt?`<div class="cmt-lbl">Comentário do analista</div>${txt}`:'';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PANEL / TABS
+// ═══════════════════════════════════════════════════════════════
+function togglePanel(){
+  const p=$('panel'),m=$('main'),b=$('tog'),sb=$('savebar');
+  p.classList.toggle('off');m.classList.toggle('full');b.classList.toggle('open');sb.classList.toggle('full');
+}
+function sw(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.ps').forEach(s=>s.classList.remove('on'));
+  event.target.classList.add('on');$('t-'+id).classList.add('on');
+}
+function onTvmChange(){
+  const v=$('i-tvm').value;
+  $('row-exit').style.display=v==='exit'?'block':'none';
+  $('row-gtv').style.display=v==='gordon'?'block':'none';
+  $('row-btv').style.display=v==='gordon'?'block':'none';
+  $('row-ltv').style.display=v==='gordon'?'block':'none';
+  $('row-bx').style.display=v==='exit'?'block':'none';
+  $('row-lx').style.display=v==='exit'?'block':'none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+renderPeersEditor();
+renderDcfGrowthRows();
+rebuildProjYears();
+refreshSaveList();
+onTvmChange();
+updateWaccDisplay();
+['i-rf','i-beta','i-erp','i-scp','i-kd','i-tax','i-we','i-wd'].forEach(id=>{
+  const el=$(id);if(el)el.addEventListener('input',updateWaccDisplay);
+});
+const fcf0el=$('i-fcf0');if(fcf0el)fcf0el.addEventListener('input',updateDcfCalcDisplay);
+go();
+</script>
+</body>
+</html>
+HTMLEOF
+echo "Done: $(wc -l < /mnt/user-data/outputs/valuation_pro.html) linhas, $(ls -lh /mnt/user-data/outputs/valuation_pro.html | awk '{print $5}')"
